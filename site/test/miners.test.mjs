@@ -130,6 +130,24 @@ const page = () => ({
 });
 const said = async () => JSON.parse((await h.ok("mine", "status", ME, "--json", "--network", "local")).stdout);
 
+it("a public server that stalls now and then does not show", async () => {
+  const usual = globalThis.fetch;
+  const stalls = (times) =>
+    (globalThis.fetch = (url, options) => {
+      if (!String(url).endsWith("/contracts/call") || times-- <= 0) return usual(url, options);
+      const stalled = { _status: { messages: [{ message: "FAIL_INVALID", detail: "", data: "" }] } }; // as Hedera's says it
+      return Promise.resolve(Response.json(stalled, { status: 500 }));
+    });
+  try {
+    stalls(2);
+    assert.equal((await mine.state()).pot, 7149441208791n);
+    stalls(Infinity);
+    await assert.rejects(mine.state(), { message: "Hedera’s public server did not answer (500). Try again in a minute.", unclear: true });
+  } finally {
+    globalThis.fetch = usual;
+  }
+});
+
 it("before the first day, the page shows what that day will give", async () => {
   const s = await mine.state();
   assert.deepEqual([s.day, s.minted, s.proofs, s.pot, s.reward], [-1, 0n, 0, 7149441208791n, REWARD]);

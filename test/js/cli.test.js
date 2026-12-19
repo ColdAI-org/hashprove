@@ -439,6 +439,23 @@ onChain("a contract is trusted only if it is this package's, inside and out", as
   assert.equal(await nonce(), before, "and nothing is signed");
 });
 
+onChain("a relay that got no answer in time says nothing about a contract", async () => {
+  const contract = ["contract", "--network", "local"];
+  const stalls = (times) =>
+    relay("eth_call", (call, answer) => {
+      if (times-- <= 0) return answer(call);
+      return { error: { code: 3, message: "[Request ID: 4eeb3714] execution reverted: FAIL_INVALID", data: "" } }; // as Hedera's says it
+    });
+  stalls(2);
+  assert.match((await ok(...contract)).last, /^SAME CODE/);
+  stalls(Infinity);
+  await fails(2, /^NO VERDICT: 127\.0\.0\.1:\d+ got no answer from Hedera in time: try again in a minute$/, ...contract);
+  // Anything else that a contract refuses without a word is still its own answer.
+  relay("eth_call", () => ({ error: { code: 3, message: "execution reverted", data: "0x" } }));
+  await fails(1, /^FAILED: 0x\w{40} is not a HashProve contract$/, ...contract);
+  h.relay.hook = null;
+});
+
 onChain("a real proof settles once, and what the contract would refuse is not paid for", async (rpc) => {
   const sent = [];
   relay("eth_sendRawTransaction", (call) => (sent.push(call.params[0]), { error: { code: -32000, message: `busy ${call.params[0]}` } }));

@@ -9,8 +9,8 @@ export const PRICES = { log: [0.02, 0.1], seal: [0.0008, 0.01] };
 export function openMirror(network) {
   const base = `https://${network}.mirrornode.hedera.com`;
 
-  /** Null: there is no such thing. `refused` gets to see the answer if the server did not like the question. */
-  async function read(path, { refused, ...how } = {}) {
+  /** Null: there is no such thing. `refused` gets to see the answer if the server did not like the question. `tries`: how often to ask. */
+  async function read(path, { refused, tries = 1, ...how } = {}) {
     let res;
     try {
       res = await fetch(`${base}${path}`, { ...how, signal: AbortSignal.timeout(15_000) });
@@ -18,6 +18,10 @@ export function openMirror(network) {
       if (res.ok) return await res.json();
       if (refused && res.status === 400) return refused(await res.json());
     } catch {}
+    if (tries > 1 && res?.status >= 500) {
+      await new Promise((done) => setTimeout(done, 500));
+      return read(path, { refused, tries: tries - 1, ...how });
+    }
     const message = `Hedera’s public server did not answer${res ? ` (${res.status})` : ""}. Try again in a minute.`;
     throw Object.assign(new Error(message), { unclear: true });
   }
@@ -53,13 +57,14 @@ export function openMirror(network) {
     nodes: async () => (await read("/api/v1/network/nodes?limit=5&order=asc")).nodes.map((n) => n.node_account_id),
 
     /**
-     * What a contract answers, as hex digits. Nothing gets signed, sent or paid.
+     * What a contract answers, as hex digits. Nothing gets signed, sent or paid. The server runs the contract for this, and gives up on
+     * about 3 in 100 questions after 10 seconds, so this asks up to three times.
      * @param from what the contract would say to this account. If it refuses, the error has `data`, which says why
      */
     async call(to, data, from) {
       const body = JSON.stringify({ block: "latest", to, data, ...(from && { from }) });
       const refused = (answer) => ({ data: answer._status?.messages?.[0]?.data ?? "0x" });
-      const answer = await read("/api/v1/contracts/call", { method: "POST", headers: { "content-type": "application/json" }, body, refused });
+      const answer = await read("/api/v1/contracts/call", { method: "POST", headers: { "content-type": "application/json" }, body, refused, tries: 3 });
       if (answer?.data) throw Object.assign(new Error("The contract refuses it."), { data: answer.data });
       if (!(from ? /^0x/ : /^0x([\da-f]{64})+$/i).test(answer?.result)) throw Object.assign(new Error("Hedera’s public server does not find the contract."), { unclear: true });
       return answer.result;

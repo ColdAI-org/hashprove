@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { Contract, ContractFactory, FetchRequest, JsonRpcProvider, Transaction, getAddress, getBytes, getCreateAddress, isAddress } from "ethers";
-import { listed, read } from "./hedera.js";
+import { hostOf, listed, read } from "./hedera.js";
 import { parseBundle } from "./bundle.js";
 import { SP1_RUNTIME_SHA256, artifact, newEvm } from "./verify.js";
 import { Problem, reject, sha256, sleep, stop } from "./util.js";
@@ -23,10 +23,26 @@ export const STATUS = [
   "ProofRejected",
 ];
 
+/**
+ * Hedera's relay gives up on a question after 10 seconds, and then says that the contract reverted, with FAIL_INVALID and no
+ * data. The contract said nothing at all, so this asks again. It happens about once in 100 questions.
+ */
+class Relay extends JsonRpcProvider {
+  async _send(payload) {
+    for (let tries = 1; ; tries++) {
+      const answers = await super._send(payload);
+      const stalled = answers.some((a) => /\bFAIL_INVALID\b/.test(a.error?.message) && !(a.error.data?.length > 2));
+      if (!stalled || payload.method === "eth_sendRawTransaction") return answers; // `deliver` sends again by itself
+      if (tries === 4) stop(`${hostOf(this._getConnection().url)} got no answer from Hedera in time: try again in a minute`);
+      await sleep(500);
+    }
+  }
+}
+
 export async function openChain(net, wallet) {
   const relay = new FetchRequest(net.rpc);
   relay.timeout = 20_000;
-  const provider = new JsonRpcProvider(relay, net.chainId, { staticNetwork: true, batchMaxCount: 1, cacheTimeout: -1 });
+  const provider = new Relay(relay, net.chainId, { staticNetwork: true, batchMaxCount: 1, cacheTimeout: -1 });
   const call = async (method) => {
     try {
       return BigInt(await provider.send(method, []));
