@@ -1,14 +1,14 @@
 // What the pages say and load, checked on a fresh build: before launch, after it, and in between, when the contracts are still missing.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parseBundle } from "../../src/bundle.js";
 import { network } from "../../src/hedera.js";
-import { site } from "../build.mjs";
+import { FILM, site } from "../build.mjs";
 import config from "../config.js";
 import { NOT_ANT } from "../pages/parts.js";
 import { commitmentIn, regionsOf } from "../regions.js";
@@ -41,7 +41,7 @@ await site(
 );
 
 const filesIn = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
-const PAGES = ["index.html", "seal.html", "miners.html", "ants.html", "fund.html", "privacy.html", "404.html"];
+const PAGES = ["index.html", "seal.html", "miners.html", "ants.html", "fund.html", "privacy.html", "404.html", ...(existsSync(FILM) ? ["film.html"] : [])];
 const read = (dir, name) => readFileSync(join(dir, name), "utf8");
 const all = (text, pattern) => Array.from(text.matchAll(pattern), (m) => m[1]);
 const words = (page) => page.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
@@ -267,6 +267,22 @@ test("the policy lets pages talk to the two public mirror nodes and the website 
   const others = Object.entries(policy).filter(([name]) => name !== "connect-src").flatMap(([, sources]) => sources);
   assert.deepEqual([...new Set(others)].sort(), ["'none'", "'self'"]);
   for (const line of read(today, "_headers").split("\n")) assert.ok(line.length <= 2000, "Cloudflare reads no longer lines");
+});
+
+test("the film comes from this website, has captions, and fits into what Cloudflare takes", (t) => {
+  if (!existsSync(FILM)) return t.skip("the film is not in the repository");
+  assert.ok(statSync(FILM).size < 25 * 1024 * 1024, "Cloudflare Pages takes files of up to 25 MiB");
+  const page = read(later, "film.html");
+  const [, captions] = [/<source src="([^"]+)" type="video\/mp4"/, /<track kind="captions"[^>]*\ssrc="([^"]+)"/, /\sposter="([^"]+)"/].map((pattern) => {
+    const [, path] = pattern.exec(page);
+    assert.ok(existsSync(join(later, path)), path);
+    return path;
+  });
+  assert.match(read(later, captions), /^WEBVTT\n\n\d\d:\d\d:\d\d\.\d{3} --> /);
+  for (const policy of all(read(later, "_headers"), /^ {2}Content-Security-Policy: (.*)$/gm)) assert.match(policy, /; media-src 'self';/);
+  // People get the link from us
+  assert.match(page, /<meta name="robots" content="noindex">/);
+  for (const name of [...PAGES, "sitemap.xml", "llms.txt"]) if (name !== "film.html") assert.doesNotMatch(read(later, name), /(href="|hashprove\.dev)\/film\b/, name);
 });
 
 test("only /seal and /miners may also talk to WalletConnect", () => {

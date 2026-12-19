@@ -1,12 +1,13 @@
 // Writes the whole site into dist/. The checker is the project's own src/check.js, bundled for browsers.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { parseBundle } from "../src/bundle.js";
 import { ants } from "./pages/ants.js";
+import { film } from "./pages/film.js";
 import { fund } from "./pages/fund.js";
 import { home } from "./pages/home.js";
 import { licences } from "./pages/licences.js";
@@ -18,6 +19,9 @@ import { sealing } from "./pages/seal.js";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const TARGET = ["chrome109", "safari16", "firefox115"];
+
+/** The film is too big for the repository, so a copy of it builds the site without /film. */
+export const FILM = here("film/hashprove-film.mp4");
 
 /** What src/check.js reads from the package while it runs, and does not import. It travels inside the checker. */
 const PACKAGE_FILES = ["vendor/flashprove2/plans.json"];
@@ -95,6 +99,11 @@ export async function site(config, dist) {
     page: asset("page.js", (await bundle({ entryPoints: [here("client/page.js")], define, external: ["/assets/*"] })).code),
     style: asset("style.css", (await bundle({ entryPoints: [here("client/style.css")], plugins: [{ name: "files", setup: files }] })).code),
     logo: asset("ants.svg", readFileSync(here("../assets/ants.svg"))),
+    film: existsSync(FILM) && {
+      video: asset("film.mp4", readFileSync(FILM)),
+      poster: asset("film.jpg", readFileSync(here("film/poster.jpg"))),
+      captions: asset("film.vtt", readFileSync(here("film/captions.vtt"))),
+    },
     fonts,
   };
 
@@ -123,6 +132,7 @@ export async function site(config, dist) {
     "fund.html": fund(config, { assets }),
     "privacy.html": privacy(config, { assets }),
     "404.html": missing(config, { assets }),
+    ...(assets.film && { "film.html": film(config, { assets }) }),
     "llms.txt": llms(config, facts),
     "llms-full.txt": llmsFull(config, facts),
     "licences.txt": licences([[checker.inputs, here("../node_modules")], [wallet.inputs, here("node_modules")]], readFileSync(here("../NOTICE"), "utf8"), readFileSync(here("fonts/OFL.txt"), "utf8")),
@@ -144,5 +154,6 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   await site(config, here("dist"));
   const { contact, npm, github, security, walletconnect, contract, ants } = config;
   const open = Object.entries({ contact, npm, github, security, walletconnect, contract, "ants.token": ants.token }).filter(([, value]) => !value);
+  if (!existsSync(FILM)) console.warn("site/film/hashprove-film.mp4 is missing, so there is no /film. People have links to it: do not put this build online.");
   if (open.length) console.warn(`The pages still say "not yet" about these values of config.js: ${open.map(([name]) => name).join(", ")}`);
 }

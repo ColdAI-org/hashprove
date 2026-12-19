@@ -5,7 +5,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml", ".json": "application/json" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".vtt": "text/vtt; charset=utf-8", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml", ".json": "application/json" };
 
 export function serve(dist, port) {
   const server = createServer((req, res) => {
@@ -13,8 +13,16 @@ export function serve(dist, port) {
     const file = [path, `${path}.html`, join(path, "index.html")].map((p) => join(dist, p)).find((p) => existsSync(p) && statSync(p).isFile());
     for (const [name, value] of headersFor(dist, path)) res.setHeader(name, value);
     const found = file ?? join(dist, "404.html");
-    res.writeHead(file ? 200 : 404, { "content-type": TYPES[extname(found)] ?? "application/octet-stream" });
-    createReadStream(found).pipe(res);
+    res.setHeader("content-type", TYPES[extname(found)] ?? "application/octet-stream");
+    // Players ask for parts of a film
+    const { size } = statSync(found);
+    const [, from, to] = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? "") ?? [];
+    const start = Number(from ?? 0);
+    const end = Math.min(to ? Number(to) : size - 1, size - 1);
+    const part = file && from !== undefined && start <= end;
+    if (part) res.setHeader("content-range", `bytes ${start}-${end}/${size}`);
+    res.writeHead(part ? 206 : file ? 200 : 404);
+    createReadStream(found, part ? { start, end } : {}).pipe(res);
   });
   return new Promise((done) => server.listen(port, "127.0.0.1", () => done(server)));
 }

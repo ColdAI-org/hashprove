@@ -5,7 +5,7 @@
 # visitors, and rewrites e-mail addresses. The price: it does not compress the pages. The files in /assets stay compressed.
 /*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
-  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://mainnet.mirrornode.hedera.com https://testnet.mirrornode.hedera.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://mainnet.mirrornode.hedera.com https://testnet.mirrornode.hedera.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
   Referrer-Policy: no-referrer
@@ -20,7 +20,7 @@
 # Only on these two pages: WalletConnect's server for messages, and its page that tells the wallet which website is asking.
 /seal
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://mainnet.mirrornode.hedera.com https://testnet.mirrornode.hedera.com wss://relay.walletconnect.org; frame-src https://verify.walletconnect.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://mainnet.mirrornode.hedera.com https://testnet.mirrornode.hedera.com wss://relay.walletconnect.org; frame-src https://verify.walletconnect.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /miners
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://mainnet.mirrornode.hedera.com https://testnet.mirrornode.hedera.com wss://relay.walletconnect.org; frame-src https://verify.walletconnect.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://mainnet.mirrornode.hedera.com https://testnet.mirrornode.hedera.com wss://relay.walletconnect.org; frame-src https://verify.walletconnect.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

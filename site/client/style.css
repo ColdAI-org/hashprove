@@ -1603,6 +1603,26 @@ input[type="checkbox"] {
   margin-bottom: 18px;
 }
 
+/* ---------------------------------------------------------------- the film */
+.film {
+  display: grid;
+  gap: 18px;
+  padding-block: clamp(24px, 4vw, 56px) clamp(64px, 8vw, 120px);
+}
+/* As wide as the page, but never so tall that the picture or its controls leave the screen. */
+.film video {
+  width: min(100%, 130vh);
+  height: auto;
+  margin-block: 10px;
+  background: #1b1b1a;
+}
+.film .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 26px;
+  align-items: center;
+}
+
 @media (min-width: 900px) {
   .bench > .wide,
   .pair {

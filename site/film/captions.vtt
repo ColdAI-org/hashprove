@@ -1,0 +1,145 @@
+WEBVTT
+
+00:00:03.360 --> 00:00:07.165
+A few months ago, with our on-chain
+AI service on the Hedera network,
+
+00:00:07.185 --> 00:00:10.989
+we showed that an AI output
+can be proved fully on-chain.
+
+00:00:11.009 --> 00:00:14.809
+Weeks later, we realised that a team
+at Anthropic was on the same path.
+
+00:00:14.829 --> 00:00:17.095
+In November, they released FlashProve.
+
+00:00:17.115 --> 00:00:19.231
+In December, FlashProve 2.
+
+00:00:19.251 --> 00:00:21.527
+So we upgraded our service.
+
+00:00:21.547 --> 00:00:24.080
+HashProve is now live on Hedera mainnet,
+
+00:00:24.100 --> 00:00:26.035
+built on both versions of FlashProve,
+
+00:00:26.055 --> 00:00:28.467
+Anthropic's open-source proof system.
+
+00:00:28.547 --> 00:00:31.085
+An AI provider commits to one model.
+
+00:00:31.105 --> 00:00:32.862
+Then it proves a reply.
+
+00:00:32.882 --> 00:00:34.949
+That proof weighs megabytes.
+
+00:00:34.969 --> 00:00:38.967
+A zero-knowledge program
+turns it into 484 bytes.
+
+00:00:38.987 --> 00:00:42.349
+Hedera checks them:
+this reply came from that model.
+
+00:00:42.369 --> 00:00:44.924
+The ledger shows neither prompt nor reply.
+
+00:00:44.944 --> 00:00:47.529
+Change one byte, and the check fails.
+
+00:00:47.569 --> 00:00:51.280
+And you can seal any answer,
+right from Cursor or Claude Code.
+
+00:00:51.300 --> 00:00:52.896
+For a fraction of a cent.
+
+00:00:52.916 --> 00:00:56.569
+A seal shows that exactly this
+text existed at that time.
+
+00:00:56.589 --> 00:00:57.929
+Not who wrote it.
+
+00:00:58.009 --> 00:01:01.424
+The first FlashProve proves
+that one reply is exact.
+
+00:01:01.444 --> 00:01:04.638
+FlashProve 2 scores hundreds,
+in one proof.
+
+00:01:04.700 --> 00:01:06.907
+As far as we know, for the first time,
+
+00:01:06.927 --> 00:01:11.493
+FlashProve proofs are recorded on a public
+main network, for anyone to verify.
+
+00:01:11.513 --> 00:01:13.261
+It is run by the Hedera Council:
+
+00:01:13.281 --> 00:01:18.194
+34 organisations, from universities
+to some of the world's largest companies.
+
+00:01:20.304 --> 00:01:24.695
+But we asked ourselves: how do you
+get an industry to adopt a standard?
+
+00:01:24.715 --> 00:01:28.655
+The protocol rewards its users,
+by letting them mine ANTS:
+
+00:01:28.675 --> 00:01:31.987
+a digital commodity,
+derived from AI inference.
+
+00:01:32.007 --> 00:01:33.944
+The maximum supply is fixed.
+
+00:01:33.964 --> 00:01:36.485
+And every quarter, the reward halves.
+
+00:01:36.665 --> 00:01:38.809
+Because without standards like this,
+
+00:01:38.829 --> 00:01:41.422
+we believe the consequences
+are civilisational.
+
+00:01:41.442 --> 00:01:44.682
+A hospital that cannot say
+which model read the scan.
+
+00:01:44.702 --> 00:01:47.860
+A bank that cannot say
+which model refused the loan.
+
+00:01:47.880 --> 00:01:50.684
+A court that cannot say
+if the model was swapped.
+
+00:01:50.704 --> 00:01:54.762
+Two AI agents making a deal,
+and neither can prove what it is.
+
+00:01:54.782 --> 00:01:57.667
+A world built on answers nobody can check.
+
+00:01:58.277 --> 00:02:00.275
+It does not have to be that way.
+
+00:02:00.295 --> 00:02:04.052
+You can use and explore HashProve now,
+at hashprove.dev.
+
+00:02:04.072 --> 00:02:07.466
+A public benefit,
+powered by the team at ColdAI.
