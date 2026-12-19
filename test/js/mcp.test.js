@@ -454,6 +454,7 @@ test("the receipt of a proof can come as the JSON that it is", async () => {
     for (const form of [receipt, JSON.stringify(receipt, null, 2)]) {
       const r = await ask("check_proof", { receipt: form, ...known });
       assert.deepEqual([r.result, r.ledger.kind, r.ledger.record], ["passed", "private seal", "0.0.109/2"]);
+      assert.match(r.ledger.hashscan, /^https:\/\/hashscan\.io\/mainnet\/transaction\/\d+\.\d{9}$/);
       const { result, claims } = await ask("inspect_proof", { receipt: form });
       assert.deepEqual([result, claims.kind, claims.seal], ["not_checked", "receipt for a private seal", "0.0.109/2"]);
     }
@@ -792,10 +793,14 @@ test("HTTP: the receipt goes to the panel, and only a client without one gets it
 });
 
 test("check_text tells the sealed text from every other", async () => {
-  const { receipt, record, sealed_at } = await use(hosted, "seal_text", { text: TEXT });
+  const { receipt, record, sealed_at, hashscan } = await use(hosted, "seal_text", { text: TEXT });
+  assert.match(hashscan, /^https:\/\/hashscan\.io\/mainnet\/transaction\/\d+\.\d{9}$/);
+  assert.equal(receipt.hashscan, hashscan);
   const check = (args) => use(hosted, "check_text", { receipt, ...args });
   const same = await check({ text: TEXT });
-  assert.deepEqual([same.result, same.record, same.sealed_at, same.network], ["unchanged", record, sealed_at, "mainnet"]);
+  assert.deepEqual([same.result, same.record, same.sealed_at, same.network, same.hashscan], ["unchanged", record, sealed_at, "mainnet", hashscan]);
+  const { hashscan: _, ...older } = receipt;
+  assert.equal((await check({ receipt: older })).hashscan, hashscan, "a receipt from before there were links");
   assert.match(same.meaning, /^Exactly the text in this receipt existed at 2026-.* UTC, as shown by 127\.0\.0\.1:\d+\. `text` is the same text\.$/);
   assert.equal((await check({ receipt: JSON.stringify(receipt) })).result, "unchanged", "some clients send objects as text");
   assert.ok(!JSON.stringify(same).includes("sky"), "the text itself is a stranger's, and stays out");
@@ -813,6 +818,7 @@ test("check_text tells the sealed text from every other", async () => {
     ["failed", "changed", { ...receipt, text: TEXT + " " }],
     ["failed", "changed", { ...receipt, salt: "0".repeat(64) }],
     ["failed", "changed", { ...receipt, index: 1 }],
+    ["failed", "changed", { ...receipt, hashscan: hashscan.replace("hashscan.io", "hashscan.example.com") }],
     ["failed", "changed", { ...receipt, path: [] , index: 0 }],
     ["failed", "no_such_seal", { ...receipt, sequence: last - 1 }],
     ["failed", "no_such_seal", { ...receipt, sequence: last }], // the same hash, but in a record that stands for proofs

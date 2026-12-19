@@ -268,7 +268,8 @@ message number N. Each message holds one JSON record in one exact spelling:
     {"p":"hashprove","v":1,"op":"texts","root":"HEX"}
 
 The receipt of a proof is a private JSON file with the whole proof, a random salt and its place under one seal. Give it to one client and
-nobody else. The receipt of a text is {"hashprove":"text-receipt-v1","network","topic","sequence","text","salt":"HEX","index","path"}.
+nobody else. The receipt of a text is {"hashprove":"text-receipt-v1","network","topic","sequence","hashscan","text","salt":"HEX","index","path"}.
+\`hashscan\` is a link for people: the page of this one message on HashScan. A check refuses a link that leads anywhere else.
 Its leaf is SHA-256("\\0HashProve/text-v1\\0" + salt + SHA-256(text as UTF-8)), where \\0 is one zero byte, + joins bytes, and the salt is 32
 random bytes. Each hash in \`path\` is joined to it in turn, as SHA-256(byte 1 + left + right), and the bits of \`index\`, from the lowest, say
 when the leaf's side is the right one. The result is the root in message \`sequence\` of \`topic\`, and every mirror node shows it. A certificate is an HCS-1 file (hcs://1/0.0.TOPIC), with an NFT that points to it if somebody wants to own it.

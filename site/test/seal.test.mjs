@@ -86,7 +86,7 @@ async function sealing(text, { salt = newSalt(), ...more } = {}) {
 // ------------------------------------------------------------------------------------------------ the texts
 
 const TEXTS = ["Yes.", " An answer\r\nwith two lines \t", "漢字 äöü 🐜", "\uFEFFa mark at the start", '{"hashprove":"text-receipt-v1"} \\ " </script>', "\0", "ä".repeat(50_000)];
-const PLACE = { network: "testnet", topic: "0.0.5001", sequence: 7, index: 0, path: [] };
+const PLACE = { network: "testnet", topic: "0.0.5001", sequence: 7, timestamp: "1800000000.000000007", index: 0, path: [] };
 
 test("the page makes the same receipts as the command line", async () => {
   for (const text of TEXTS) {
@@ -95,6 +95,7 @@ test("the page makes the same receipts as the command line", async () => {
     const bytes = receiptOf(text, salt, PLACE);
     assert.equal(bytes, String(textReceipt({ text, salt: Buffer.from(salt).toString("hex") }, PLACE)));
     assert.equal(parseTextReceipt(bytes).root, await leafOf(salt, text), "with nobody else in it, the hash on Hedera is the leaf");
+    assert.equal(parseTextReceipt(bytes).hashscan, "https://hashscan.io/testnet/transaction/1800000000.000000007");
   }
   assert.notDeepEqual(newSalt(), newSalt());
 });
@@ -323,7 +324,9 @@ test("the page goes on where it was, after the phone has thrown it away", async 
   const sent = await lose("seal");
   assert.deepEqual([sent.kind, sent.topic], ["seal", topic]);
   const place = await resume({ mirror, pending: sent, notes, every: 0.02 });
-  assert.deepEqual(place, { network: NETWORK, topic, sequence: 1, index: 0, path: [] });
+  const { timestamp, ...where } = place;
+  assert.deepEqual(where, { network: NETWORK, topic, sequence: 1, index: 0, path: [] });
+  assert.match(timestamp, /^\d+\.\d{9}$/);
   await checkText(Buffer.from(receiptOf(text, salt, place)), {});
   assert.equal(leaf, parseTextReceipt(receiptOf(text, salt, place)).root);
   assert.equal(hashpack.asked.length, 2, "nothing was asked for twice");

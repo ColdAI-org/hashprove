@@ -31,6 +31,15 @@ export function endpoint(text, what) {
 
 export const isNetwork = (name) => typeof name === "string" && Object.hasOwn(NETWORKS, name);
 
+/** HashScan's page for one entry of the ledger, found by its time. It shows nothing else from the same log. */
+export const pageOf = (name, timestamp) =>
+  NETWORKS[name]?.explorer && /^\d+\.\d{9}$/.test(timestamp) ? `${NETWORKS[name].explorer}/transaction/${timestamp}` : undefined;
+
+/** People follow the link in a receipt, so it has to lead to the seal and nowhere else. Older receipts have no link. */
+export function checkLink({ network, hashscan }, timestamp) {
+  if (hashscan !== undefined && hashscan !== pageOf(network, timestamp)) reject("the link in this receipt was changed: it does not lead to the seal on HashScan");
+}
+
 /** @param mirrors mirror nodes to use in place of the public one. Those after the first must all show the same. */
 export function network(name, mirrors = []) {
   const n = isNetwork(name) ? { ...NETWORKS[name] } : stop(`unknown network: ${name}`);

@@ -439,8 +439,9 @@ If the last program on its list turns out broken, it pays for false proofs until
 
 - **The first day.** It starts at midnight UTC. On mainnet, it must be 7 to 90 days after the launch, so that everybody can read the
   rules first.
-- **The account that gets the commissions.** It must exist and hold a little HBAR. Use one whose key you will still have in ten
-  years, such as one on a hardware wallet. If you lose the key, the commissions are lost too.
+- **The account that gets the commissions.** It must exist and hold a little HBAR: the mine refuses an empty one. Send it 1 HBAR and
+  a part of that back. This shows that you have its key. Use one whose key you will still have in ten years, such as one on a
+  hardware wallet. If you lose the key, the commissions are lost too.
 - **The account that proposes programs and drops broken ones.** The contract remembers the account, and not its key. So you can start
   with your own account, and later give that account a new key on Hedera, for example one that needs several people. This tool signs with
   one key only. So after that, send `propose` and `drop` from a wallet, to the contract that `mine status` shows as the votes. With
@@ -537,6 +538,7 @@ Do not repeat a command before you know what happened to the first one.
 |---|---|
 | `the password does not open this keystore` | Nothing was sent. Try again. |
 | `has no account for 0x…: send it some HBAR first` | Nothing was sent. The HBAR has not arrived, or `NET` names the wrong network. |
+| `mine launch`: `holds no HBAR yet, and a new mine takes no empty account` | Nothing was sent. Send 1 HBAR to that account, wait a minute, then run the command again. |
 | `a bug in hashprove, please report it` | A part of the work may be done. Find the row for your command below before you repeat it. |
 | `did not take the …`, with a status in capital letters | The network refused it, and nothing was written. The status says why. `INSUFFICIENT_PAYER_BALANCE` means too little HBAR. Put that right, then run the command again. |
 | `has too little HBAR for this: send it … HBAR more` | Nothing was sent. Pay in what it says, then run the command again. |

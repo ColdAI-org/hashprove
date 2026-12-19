@@ -102,6 +102,7 @@ HashProve does not hide the text from these people:
 | The company behind an AI app in which you seal | the text, as in every chat |
 | WalletConnect, if you seal on the website with HashPack | your IP address, the time, and the ID of each transaction, which contains the number of your account. It passes encrypted messages on, and cannot read them |
 | HashPack, if you seal on the website with it | the hash and your account, but not the text |
+| HashScan, if somebody opens the link in a receipt | the IP address of whoever opens it, and which seal. It is a website of another company, Hashgraph, that shows the ledger |
 | This project | nothing |
 
 Everybody can see when and how often your account sealed something, but never what.

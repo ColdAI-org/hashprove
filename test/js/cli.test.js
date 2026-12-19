@@ -58,6 +58,26 @@ test("a client checks a receipt against a model it knows", async () => {
   await fails(2, /^NO VERDICT: this receipt is for local: add --network local if the model/, "check", receipts[0], "--model", model);
 });
 
+test("a receipt on a public network gets a link that shows its seal to people", async () => {
+  // The stand-in also answers for the test network. A network on this computer has no page to link to.
+  const { sequence, ...unfinished } = JSON.parse(readFileSync(receipts[0], "utf8"));
+  assert.ok(!("hashscan" in unfinished));
+  const file = join(dir, "public.json");
+  const write = (receipt) => writeFileSync(file, JSON.stringify(receipt, null, 1) + "\n");
+  write({ ...unfinished, network: "testnet" });
+  await ok("recover", file);
+  const finished = JSON.parse(readFileSync(file, "utf8"));
+  const page = `https://hashscan.io/testnet/transaction/${net.state.topics.get(topic).messages[sequence - 1].timestamp}`;
+  assert.deepEqual([finished.sequence, finished.hashscan], [sequence, page]);
+  const pin = ["--commitment", FULL.commitment, "--program", FULL.program];
+  const shown = async () => /^hashscan +(\S+)$/m.exec((await ok("check", file, ...pin)).out)[1];
+  assert.equal(await shown(), page);
+  write({ ...finished, hashscan: undefined }); // as version 0.1.0 wrote it
+  assert.equal(await shown(), page);
+  write({ ...finished, hashscan: page.replace("hashscan.io", "hashscan.example.com") });
+  await fails(1, /^FAILED: the link in this receipt was changed/, "check", file, ...pin);
+});
+
 test("a receipt fails for another model, another program, another seal, or after a change", async () => {
   await fails(1, /^FAILED: the proof is about another model/, "check", receipts[0], "--commitment", SMALL.commitment, "--program", FULL.program);
   await fails(1, /^FAILED: the proof comes from another program/, "check", receipts[0], "--commitment", FULL.commitment, "--program", SMALL.program);

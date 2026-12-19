@@ -458,5 +458,5 @@ export function parseBatchReceipt(bytes) {
   const model = modelOf(pins);
   const batch = hash32(r.batch, "the receipt's batch");
   const root = climb(batchLeaf(raw(r.salt, "the receipt's salt"), model, batch), r);
-  return { ...pins, model, batch, root, network: r.network, topic: r.topic, sequence: r.sequence };
+  return { ...pins, model, batch, root, network: r.network, topic: r.topic, sequence: r.sequence, hashscan: r.hashscan };
 }

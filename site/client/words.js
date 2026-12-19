@@ -33,6 +33,9 @@ function inWords(missing) {
 const withdrawn = ({ timestamp, reason }) =>
   `That the model is still in use. Its provider withdrew it on ${moment(timestamp)}${reason ? `, and wrote: “${reason}”` : ""}.`;
 
+/** The link to a seal on HashScan. It opens beside this page, which can still hold a receipt that nobody has saved. */
+const look = ({ hashscan }) => (hashscan ? [" ", el("a", { href: hashscan, target: "_blank", rel: "noopener noreferrer", textContent: "See it on HashScan" }), "."] : []);
+
 /** What a proof that holds shows, and what it leaves open. */
 export function explain({ verdict, model, commitment, program, covers, sealed, published, hashinal, missing }) {
   const network = missing.includes("testnet only") ? "testnet" : "mainnet";
@@ -44,7 +47,7 @@ export function explain({ verdict, model, commitment, program, covers, sealed, p
     verdict === "YES" ? `${who} gave ${reply}.` : `${who} gives something close to ${reply}. This is evidence, and not proof.`,
     covers && `The proof covers ${covers}.`,
     `The proof is valid. Succinct’s verifier accepted it, here in your browser, for the program ${name}.`,
-    sealed && `It was sealed on Hedera: ${place(sealed)}.`,
+    sealed && [`It was sealed on Hedera: ${place(sealed)}.`, ...look(sealed)],
     (published ?? hashinal) && `It is public on Hedera: ${place(published ?? hashinal)}.`,
   ];
   const left = [model?.revoked && withdrawn(model.revoked), ...missing.map(inWords), "That the reply is true."];
@@ -76,7 +79,7 @@ export function showSeal(line, seal, more) {
   const real = network === "mainnet";
   const shown = [
     [`${real ? "Exactly" : `By the clock of ${network}, exactly`} this text existed on ${moment(timestamp)}:`, el("blockquote", { textContent: start(text) })],
-    `Its seal is message ${sequence} of ${topic} on ${real ? "Hedera’s main network. Hedera set the time" : network}.`,
+    [`Its seal is message ${sequence} of ${topic} on ${real ? "Hedera’s main network. Hedera set the time" : network}.`, ...look(seal)],
   ];
   const left = [
     !real && `That this lasts. After the next reset of ${network}, nobody can check this seal any more.`,

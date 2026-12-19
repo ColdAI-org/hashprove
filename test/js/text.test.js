@@ -6,6 +6,7 @@ import { readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { checkLink } from "../../src/hedera.js";
 import { decodeRecord } from "../../src/records.js";
 import { parseReceipt } from "../../src/seal.js";
 import { callerOf } from "../../src/serve.js";
@@ -59,6 +60,19 @@ test("a receipt with anything changed leads elsewhere, and the same text never g
   assert.throws(() => rootOf({ network: "moon" }), rejects(/no network/));
   assert.throws(() => rootOf({ sequence: 0 }), rejects(/no message/));
   assert.throws(() => parseTextReceipt("no JSON"), rejects(/not a HashProve receipt/));
+});
+
+test("a receipt has a link that shows its seal to people, and no check accepts another one", async () => {
+  const kept = prepareText("Yes.");
+  const at = { ...PLACE, ...(await quick().seal(kept.leaf)) };
+  const receipt = JSON.parse(textReceipt(kept, at));
+  assert.equal(receipt.hashscan, `https://hashscan.io/testnet/transaction/${at.timestamp}`);
+  for (const gap of [{ network: "local" }, { network: "moon" }, { timestamp: undefined }, { timestamp: "1800000000.000000001/../x" }])
+    assert.ok(!("hashscan" in JSON.parse(textReceipt(kept, { ...at, ...gap }))), "there is no page to link to");
+  checkLink(receipt, at.timestamp);
+  checkLink({ ...receipt, hashscan: undefined }, at.timestamp); // an older one
+  const others = ["https://hashscan.io.example.com/testnet/transaction/1800000000.000000001", receipt.hashscan.replace("testnet", "mainnet"), `${receipt.hashscan}1`, "", null, 7];
+  for (const hashscan of others) assert.throws(() => checkLink({ ...receipt, hashscan }, at.timestamp), rejects(/^the link in this receipt was changed/));
 });
 
 test("the hash on Hedera is worked out as docs/TEXTS.md says", async () => {
@@ -293,6 +307,12 @@ test("the check shows since when, and notices every change", async () => {
   const change = (from, to) => writeFileSync(inDir("changed.json"), good.replace(from, to));
   change("42", "43");
   await h.fails(1, /FAILED: the text or its receipt was changed/, "text", "check", "changed.json", ...LOCAL);
+  writeFileSync(join(h.dir, "linked.json"), JSON.stringify({ ...JSON.parse(readFileSync(join(h.dir, "answer.txt.seal.json"), "utf8")), hashscan: "https://hashscan.io.example.com" }));
+  await h.fails(1, /FAILED: the link in this receipt was changed/, "text", "check", "linked.json", ...LOCAL);
+  // The stand-in also answers for the test network, whose entries have a page on HashScan.
+  writeFileSync(join(h.dir, "public.json"), JSON.stringify({ ...JSON.parse(readFileSync(join(h.dir, "answer.txt.seal.json"), "utf8")), network: "testnet" }));
+  const { out } = await h.ok("text", "check", "public.json", "--network", "testnet");
+  assert.match(out, /^hashscan +https:\/\/hashscan\.io\/testnet\/transaction\/\d+\.\d{9}$/m);
   change('"sequence": 1', '"sequence": 9');
   await h.fails(2, /NO VERDICT: .* shows no message 9/, "text", "check", "changed.json", ...LOCAL);
   writeFileSync(inDir("other.txt"), "The answer is 42.\n");

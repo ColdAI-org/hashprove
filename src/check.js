@@ -3,7 +3,7 @@ import { statSync } from "node:fs";
 import { coverage, inputMatches, parseBundle, tokenFile } from "./bundle.js";
 import { parseCertificate } from "./certificate.js";
 import { decide, modelIn, modelOf, openReply, parseBatchReceipt, parseReply, parseRequests, verifyBatch } from "./flashprove2.js";
-import { history, hostOf, network, read } from "./hedera.js";
+import { checkLink, history, hostOf, network, pageOf, read } from "./hedera.js";
 import { decodeFile, topicOf } from "./inscription.js";
 import PROGRAMS from "./programs.json" with { type: "json" };
 import { decodeRecord, modelAt } from "./records.js";
@@ -112,7 +112,8 @@ export async function check(what, o = {}) {
       const log = await logOf(receipt.topic);
       const record = log.messages[receipt.sequence - 1] && decodeRecord(log.messages[receipt.sequence - 1]);
       if (record?.op !== "seal" || record.root !== receipt.root) reject("no such seal on the ledger for this receipt");
-      sealed = place(receipt.topic, record);
+      checkLink(receipt, record.timestamp);
+      sealed = { ...place(receipt.topic, record), hashscan: pageOf(name, record.timestamp) };
     }
 
     // A proof that was on record before its model was withdrawn still shows what it showed then.

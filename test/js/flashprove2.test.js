@@ -367,7 +367,7 @@ test("files of odd shapes are no reply files", () => {
 
 // ------------------------------------------------------------------------------------------------ seals
 
-const place = { network: "mainnet", topic: "0.0.1", sequence: 1 };
+const place = { network: "mainnet", topic: "0.0.1", sequence: 1, hashscan: "https://hashscan.io/mainnet/transaction/1800000000.000000001" };
 
 test("every batch in a seal gets a receipt that leads to its root", () => {
   for (const n of [1, 2, 3, 5]) {

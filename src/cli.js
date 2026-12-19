@@ -8,7 +8,7 @@ import { card, certificate } from "./certificate.js";
 import { audit, check, isFolder, programKey, readReceipt } from "./check.js";
 import { ownBatch, sealBatches } from "./flashprove2.js";
 import { STATUS, deploy, deployPrice, deployments, gas, hashProve, hashProveSteps, openChain, replaceFile, transact, verifyDeployment } from "./contracts.js";
-import { history, hostOf, network } from "./hedera.js";
+import { history, hostOf, network, pageOf } from "./hedera.js";
 import { account } from "./account.js";
 import { encodeFile } from "./inscription.js";
 import { serveStdio } from "./mcp.js";
@@ -110,6 +110,7 @@ async function runCheck([what], o) {
   row("proof", `valid: ${r.batch ? "Anthropic's verifier of FlashProve 0.20.0" : "Succinct's SP1 verifier"} accepted it on this computer`);
   row("covers", r.covers);
   row("sealed", r.sealed && spot(r.sealed));
+  row("hashscan", r.sealed?.hashscan);
   row("published", r.published && spot(r.published));
   row("hashinal", r.hashinal && spot(r.hashinal));
   quote("withdrawn", r.model?.revoked?.reason);
@@ -169,7 +170,7 @@ async function runRecover(files, o) {
         const first = "run recover again in a few minutes, or ask another with --mirror, before you seal the proof a second time";
         stop(`its seal is not on ${r.topic}, as ${asked} shows it now. That can be behind: ${first}`);
       }
-      finish(file, seal.sequence);
+      finish(file, seal);
       Object.assign(found, { topic: r.topic, sequence: seal.sequence, timestamp: seal.timestamp });
       say(`${file}: sealed ${when(seal.timestamp)}, message ${seal.sequence} of ${r.topic}`);
     } catch (e) {
@@ -232,8 +233,10 @@ async function runPublish([file], o) {
   return writeRecord(o, encodeRecord("proof", { program: key, proof: b.compact.toString("base64") }));
 }
 
-function finish(file, sequence) {
+/** Writes into a receipt where its seal stands, with a link for people. */
+function finish(file, { sequence, timestamp }) {
   const receipt = { ...JSON.parse(readFileSync(file, "utf8")), sequence };
+  receipt.hashscan = pageOf(receipt.network, timestamp);
   replaceFile(file, JSON.stringify(receipt, null, 1) + "\n", 0o600);
 }
 
@@ -267,8 +270,8 @@ async function runSeal(files, o) {
     });
     syncFolder(out);
     try {
-      const { sequence } = await ledger.submit(o.topic, encodeRecord("seal", { root }));
-      for (const p of paths) finish(p, sequence);
+      const { sequence, timestamp } = await ledger.submit(o.topic, encodeRecord("seal", { root }));
+      for (const p of paths) finish(p, { sequence, timestamp });
       say(`seal ${o.topic}/${sequence}`);
       for (const p of paths) say(`receipt ${p}  (${folders ? "for every customer of this batch" : "private: give it to this client and nobody else"})`);
       return { topic: o.topic, sequence, receipts: paths };

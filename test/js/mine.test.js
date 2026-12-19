@@ -10,7 +10,7 @@ import { FULL, SMALL, SMALL_111, harness } from "./harness.js";
 
 const POT = 7149441208791n; // 71,494.41208791 ANTS for a day of the first quarter
 const HBAR = 10n ** 8n;
-const account = (n) => ({ account: `0.0.${n}`, evm_address: "0x" + n.toString(16).padStart(40, "0"), deleted: false, receiver_sig_required: false });
+const account = (n) => ({ account: `0.0.${n}`, evm_address: "0x" + n.toString(16).padStart(40, "0"), deleted: false, receiver_sig_required: false, balance: { balance: 1 } });
 const [WALLET, FRIEND] = [account(2002), account(2003)];
 // The second account of every local test chain. Its key is public, and worth nothing anywhere else.
 const STRANGER = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d";
@@ -64,6 +64,8 @@ it("launching asks for a start, programs, a wallet that can be paid and somebody
   await refused(/not an account: 0xAbC/, { "commission-to": "0xAbC" });
   await refused(/--proposer takes the account .* or nobody/, { proposer: undefined });
   await refused(/local has no account 0\.0\.999/, { proposer: "0.0.999" });
+  h.net.state.accounts.set(WALLET.account, { ...WALLET, balance: { balance: 0 } });
+  await refused(/0\.0\.\d+ holds no HBAR yet, and a new mine takes no empty account: send it 1 HBAR first/);
   h.net.state.accounts.set(WALLET.account, { ...WALLET, receiver_sig_required: true });
   await refused(/must sign for everything it receives/);
   h.net.state.accounts.set(WALLET.account, WALLET);
@@ -77,7 +79,7 @@ it("the project launches the mine once, with its picture on Hedera and nothing m
   const terms = [
     "The terms, and nobody can change them afterwards:",
     `  the first day is ${start}`,
-    `  $0.001 for each proof goes to ${getAddress(WALLET.evm_address)}`,
+    `  $0.001 for each proof goes to ${WALLET.account}, which is ${getAddress(WALLET.evm_address)}`,
     "  it counts proofs of trustless-ai-1.1.1 (00b7a890fd9e…), with YES",
     "  it counts proofs of trustless-ai-1.1.2 (007d9930dab3…), with YES",
     `  only ${h.address} can propose further versions to $ANTS holders, and drop a broken one`,

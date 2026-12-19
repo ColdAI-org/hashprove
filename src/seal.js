@@ -39,5 +39,5 @@ export function parseReceipt(bytes) {
   if (!isNetwork(r.network)) reject("this receipt names no network that this package knows");
   const program = hash32(r.program, "the receipt's program");
   const root = climb(leafOf(Buffer.from(hash32(r.salt, "the receipt's salt"), "hex"), program, compact), r);
-  return { compact, program, root, network: r.network, topic: r.topic, sequence: r.sequence };
+  return { compact, program, root, network: r.network, topic: r.topic, sequence: r.sequence, hashscan: r.hashscan };
 }

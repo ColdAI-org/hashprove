@@ -21,10 +21,11 @@ function textIn(path) {
   }
 }
 
-function print({ text, timestamp, network, topic, sequence }) {
+function print({ text, timestamp, network, topic, sequence, hashscan }) {
   row("text", size(text));
   quote("", text.length > 300 ? `${text.slice(0, 300).toWellFormed()}…` : text);
   row("sealed", `${when(timestamp)}, message ${sequence} of ${topic} on ${network}`);
+  row("hashscan", hashscan);
 }
 
 /** A seal on a network for trying things out shows little, so nobody should take one for the real thing. */

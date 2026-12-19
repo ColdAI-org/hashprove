@@ -23,6 +23,8 @@ export function problemWith(text) {
   if (utf8(text).length > LONGEST) return "This text is too long. It can have 100,000 bytes at most.";
 }
 
-/** The receipt, as the command line writes it. `place` is where the seal stands on Hedera. */
-export const receiptOf = (text, salt, { network, topic, sequence, index, path }) =>
-  JSON.stringify({ hashprove: "text-receipt-v1", network, topic, sequence, text, salt: hexOf(salt), index, path }, null, 2) + "\n";
+/** The receipt, as the command line writes it. `place` is where the seal stands on Hedera, and `hashscan` shows that to people. */
+export function receiptOf(text, salt, { network, topic, sequence, timestamp, index, path }) {
+  const hashscan = `https://hashscan.io/${network}/transaction/${timestamp}`;
+  return JSON.stringify({ hashprove: "text-receipt-v1", network, topic, sequence, hashscan, text, salt: hexOf(salt), index, path }, null, 2) + "\n";
+}

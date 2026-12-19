@@ -177,6 +177,12 @@ test("what works only after launch says so, and stops saying so", () => {
   assert.equal(all(read(later, "seal.html"), /data-project="([^"]*)"/g)[0], "0123456789abcdef0123456789abcdef");
 });
 
+test("Cloudflare may change nothing in the pages, and browsers keep the files in /assets for good", () => {
+  const rules = read(today, "_headers");
+  assert.match(rules, /^\/\*\n {2}Cache-Control: public, max-age=0, must-revalidate, no-transform$/m);
+  assert.match(rules, /^\/assets\/\*\n {2}! Cache-Control\n {2}Cache-Control: public, max-age=31536000, immutable$/m, "without the first line, both values would be sent");
+});
+
 test("without our contracts, the pages say what works already, and what does not", () => {
   for (const name of PAGES) assert.match(words(read(between, name)), /You can check and seal now\. The rest comes at launch\./, name);
   assert.match(read(between, "llms.txt"), /^Status: You can check and seal now/m);

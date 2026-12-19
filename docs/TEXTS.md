@@ -80,7 +80,8 @@ npx hashprove text seal answer.txt --network mainnet
 ```
 
 Type your password. The tool shows what it costs at most, and on mainnet you then have to type `mainnet`. After that, it takes some
-seconds. You should see the name of your receipt, the start of your text, the time, and at the end a line that starts with `SEALED`.
+seconds. You should see the name of your receipt, the start of your text, the time, a link to the seal on HashScan, and at the end a
+line that starts with `SEALED`.
 
 The first time, this also makes a log of your own on Hedera: a public list that only your key can write to. That costs about 2
 cents, once. This computer remembers the log, so all your later seals go there too.
@@ -105,6 +106,10 @@ npx hashprove text check answer.txt.seal.json --text answer.txt
 
 Every byte counts, also a blank or a line break at the end. If anything differs, the answer is `FAILED`.
 
+You can also look at the seal itself. The receipt has a link, `hashscan`, to its page on [HashScan](https://hashscan.io), a website
+that shows the ledger. You see its time, your account and the hash there. But HashScan does not know your text, so it cannot say
+whether the text fits the hash. Only a check does that.
+
 This takes only receipts for mainnet, Hedera's main network. Testnet is a network for tries, and it is reset from time to time.
 After that, nobody can check its seals any more. To check one from there, add `--network testnet`.
 
@@ -124,7 +129,9 @@ account sealed something, when, and how often. Nobody can see what: [PRIVACY.md]
 ### For people who write their own checker
 
 A receipt is a JSON file. `hashprove` is `text-receipt-v1`, `network`, `topic` and `sequence` name the message, `text` is the text,
-`salt` is the random number (32 bytes as hex), and `index` and `path` say where the text stands under the hash.
+`salt` is the random number (32 bytes as hex), and `index` and `path` say where the text stands under the hash. `hashscan` is a link
+for people, to the page of this one message. Receipts from version 0.1.0 have none. A check does not need it, but it refuses a link
+that leads anywhere else.
 
 1. The leaf is SHA-256 of `\0HashProve/text-v1\0` (each `\0` is one zero byte), then the 32 bytes of the salt, then the 32 bytes of
    SHA-256 of the text in UTF-8.

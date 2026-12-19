@@ -2,7 +2,7 @@
 // receipt. A text seal shows that exactly this text existed at that time. It says nothing about who or which model wrote
 // it. So its record and its receipt are kinds of their own, and no check ever calls it a proof.
 import { randomBytes } from "node:crypto";
-import { endpoint, hostOf, isNetwork, network, read } from "./hedera.js";
+import { checkLink, endpoint, hostOf, isNetwork, network, pageOf, read } from "./hedera.js";
 import { decodeRecord } from "./records.js";
 import { climb, parsePlace } from "./tree.js";
 import { hash32, isEntityId, reject, sha256, stop } from "./util.js";
@@ -22,10 +22,11 @@ export function prepareText(text) {
   return { text, salt: salt.toString("hex"), leaf: leafOf(salt, text).toString("hex") };
 }
 
-export const textReceipt = ({ text, salt }, { network, topic, sequence, index, path }) =>
-  Buffer.from(
-    JSON.stringify({ hashprove: "text-receipt-v1", network, topic, sequence, text, salt, index, path }, null, 2) + "\n",
-  );
+/** The receipt for a kept text. `hashscan` is for people: it opens the page of this one seal. */
+export const textReceipt = ({ text, salt }, { network, topic, sequence, timestamp, index, path }) => {
+  const place = { network, topic, sequence, hashscan: pageOf(network, timestamp) };
+  return Buffer.from(JSON.stringify({ hashprove: "text-receipt-v1", ...place, text, salt, index, path }, null, 2) + "\n");
+};
 
 /** Works out which root a receipt leads to. */
 export function parseTextReceipt(bytes) {
@@ -34,9 +35,9 @@ export function parseTextReceipt(bytes) {
   if (typeof r.text !== "string" || !r.text.isWellFormed()) reject(`this is not ${what}`);
   if (!isNetwork(r.network)) reject("this receipt names no network that this package knows");
   if (!isEntityId(r.topic) || !Number.isSafeInteger(r.sequence) || r.sequence < 1) reject("this receipt names no message");
-  const { text, network, topic, sequence } = r;
+  const { text, network, topic, sequence, hashscan } = r;
   const salt = Buffer.from(hash32(r.salt, "the receipt's salt"), "hex");
-  return { text, network, topic, sequence, root: climb(leafOf(salt, text), r) };
+  return { text, network, topic, sequence, hashscan, root: climb(leafOf(salt, text), r) };
 }
 
 /** Since when a text exists. The time is Hedera's own, so it does not matter who wrote the message. */
@@ -50,7 +51,9 @@ export async function checkText(bytes, { mirrors = [] } = {}) {
   const record = decodeRecord({ bytes: Buffer.from(m.message, "base64"), sequence, timestamp: m.consensus_timestamp });
   if (record?.op !== "texts") reject(`message ${sequence} of ${topic} is no seal for texts`);
   if (record.root !== root) reject("the text or its receipt was changed: they do not lead to the hash on Hedera");
-  return { ...receipt, timestamp: m.consensus_timestamp, mirrors: net.mirrors.map(hostOf) };
+  checkLink(receipt, m.consensus_timestamp);
+  const hashscan = pageOf(name, m.consensus_timestamp);
+  return { ...receipt, hashscan, timestamp: m.consensus_timestamp, mirrors: net.mirrors.map(hostOf) };
 }
 
 /** A service that somebody runs for others, or nothing. The project itself runs none. */

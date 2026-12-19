@@ -181,7 +181,8 @@ in the same trees as other seals, with a random `salt` of 32 bytes. Its receipt:
 
 ```json
 {"hashprove": "batch-receipt-v1", "salt": "<hex>", "plan": "<hex>", "weights": "<hex>", "safeguard": "<hex>",
- "batch": "<hex>", "index": 0, "path": ["<hex>"], "network": "mainnet", "topic": "0.0.1", "sequence": 1}
+ "batch": "<hex>", "index": 0, "path": ["<hex>"], "network": "mainnet", "topic": "0.0.1", "sequence": 1,
+ "hashscan": "https://hashscan.io/mainnet/transaction/<time of the message>"}
 ```
 
 Every customer of a batch may get the same receipt. It gives away nothing but the model and the batch's hash.

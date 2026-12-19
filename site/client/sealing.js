@@ -51,7 +51,7 @@ async function settle(mirror, { id, until }, { answered, every, signal }) {
 async function placeOf(mirror, network, topic, { timestamp }, every) {
   for (let tries = 0; tries < 20; tries++, await pause(every)) {
     const sequence = await mirror.sequence(topic, timestamp).catch((e) => (/another log/.test(e.message) ? Promise.reject(e) : null));
-    if (sequence) return { network, topic, sequence, index: 0, path: [] };
+    if (sequence) return { network, topic, sequence, timestamp, index: 0, path: [] };
   }
   throw unclear("Hedera has your seal, but its public server does not show it yet. Reload this page in a minute.");
 }

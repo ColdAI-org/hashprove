@@ -39,6 +39,9 @@ export const privacy = (c, { assets }) =>
           are really on this website. See <a href="https://walletconnect.com/privacy">their privacy policy</a>.</dd></div>
         <div><dt>On this website: HashPack</dt><dd>It is another company’s app, and sends the hash to Hedera for you. It never gets your text. See
           <a href="https://www.hashpack.app/privacy">its privacy policy</a>.</dd></div>
+        <div><dt>On your receipt: HashScan</dt><dd>The link in a receipt opens another company’s website, which shows your entry on Hedera.
+          Whoever opens the link shows that website their IP address. Nothing happens until somebody does. See
+          <a href="https://hashscan.io">HashScan</a>.</dd></div>
         <div><dt>What your browser keeps</dt><dd>The connection to HashPack, and the number of your log. Also your text, but only until you have
           downloaded its receipt, so that nothing is lost if the page closes. All of this stays in your browser. To remove it, delete the
           data of this website in your browser’s settings.</dd></div>

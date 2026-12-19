@@ -77,10 +77,11 @@ const tool = ({ name, title, description, online, writes = false, properties, re
 
 /** The fields of a receipt, as some model APIs take no object without them. */
 const receiptFields = (...more) => ({
-  ...Object.fromEntries(["hashprove", "network", "topic", "salt", ...more].map((key) => [key, { type: "string" }])),
+  ...Object.fromEntries(["hashprove", "network", "topic", "hashscan", "salt", ...more].map((key) => [key, { type: "string" }])),
   ...{ sequence: { type: "integer" }, index: { type: "integer" }, path: { type: "array", items: { type: "string" } } },
 });
 const NO_AUTHOR = "It does not show who or which model wrote the text, or whether it is true.";
+const HASHSCAN = "A link for the user: the page of this one message on HashScan, a website that shows the ledger.";
 /** The tools for texts. A seal is not a proof of anything about a model, so they have words of their own. */
 const textTools = ({ local, seals, setUp, networks }) => [
   seals &&
@@ -127,6 +128,7 @@ const textTools = ({ local, seals, setUp, networks }) => [
         sealed_at: text("Since when the ledger holds the seal, by its own clock."),
         network: text("The Hedera network that holds it."),
         record: text("The message on the ledger: 0.0.TOPIC/N. Many texts can share one."),
+        hashscan: text(HASHSCAN),
         ...(local && { receipt_file: text("Where the receipt is saved on this computer.") }),
         receipt: object("The receipt, for a user without a panel. All of it belongs into a file that the user keeps.", receiptFields("text")),
       },
@@ -164,6 +166,7 @@ const textTools = ({ local, seals, setUp, networks }) => [
       sealed_at: text("Since when the ledger holds the seal, by its own clock."),
       network: text("The Hedera network that holds it."),
       record: text("The message on the ledger: 0.0.TOPIC/N."),
+      hashscan: text(HASHSCAN),
       first_difference: { type: "integer", description: "The first character of `text` that is not the sealed one, counted from 1." },
     },
   }),
@@ -342,6 +345,7 @@ const REASONS = [
   [/^\S+ has no (topic|NFT) /, "not_found", "The network has no such topic or NFT."],
   [/^message \d+ of \S+ is no seal/, "no_such_seal", "The message that the receipt names is no seal for texts."],
   [/^the text or its receipt was changed/, "changed", "The text or its receipt is not what was sealed."],
+  [/^the link in this receipt was changed/, "changed", "The link in the receipt was changed: it does not lead to the seal."],
   [/^\w+ shows no message/, "not_found", "The ledger does not show the message that the receipt names."],
   [/(has a gap|running hash)/, "bad_log", "A mirror node's copy of a log does not match its running hash."],
   [/has another history/, "bad_log", "Two mirror nodes show two different histories of a log."],
@@ -722,6 +726,7 @@ async function checkProof(args, { door, limited, inputSchema }) {
       network,
       record: spot.sequence ? `${spot.topic}/${spot.sequence}` : spot.topic,
       since: when(spot.timestamp),
+      hashscan: spot.hashscan,
       written_by: spot.payer,
     },
     left_out: left,
@@ -897,7 +902,7 @@ async function sealForAStranger(text, door) {
 async function sealText({ text, receipt_in_answer }, { door, limited, panel }) {
   const { bytes, file, at } = await (door.local ? sealFromHere(text, door, limited) : sealForAStranger(text, door));
   const receipt = bytes.toString("utf8");
-  const { network, topic, sequence, ...rest } = JSON.parse(receipt);
+  const { network, topic, sequence, hashscan, ...rest } = JSON.parse(receipt);
   const inAnswer = receipt_in_answer || !(panel || file);
   const meaning = [
     at
@@ -916,9 +921,10 @@ async function sealText({ text, receipt_in_answer }, { door, limited, panel }) {
       sealed_at: at,
       network,
       record: `${topic}/${sequence}`,
+      hashscan: at && hashscan,
       receipt_file: file && visible(file),
       left_out: [...textLimits(network), ...(door.local ? [] : [OWN_WORD])],
-      receipt: inAnswer ? { hashprove: rest.hashprove, network, topic, sequence, ...rest } : undefined,
+      receipt: inAnswer ? { hashprove: rest.hashprove, network, topic, sequence, hashscan, ...rest } : undefined,
     }),
     _meta: { [RECEIPT]: receipt },
   };
@@ -951,7 +957,7 @@ async function checkReceipt(args, { door, limited, inputSchema }) {
   const r = await limited(() => checkText(bytes, { mirrors: door.mirrors?.[network] }));
 
   const at = when(r.timestamp);
-  const place = { sealed_at: at, network, record: `${r.topic}/${r.sequence}` };
+  const place = { sealed_at: at, network, record: `${r.topic}/${r.sequence}`, hashscan: r.hashscan };
   if (args.text !== undefined && args.text !== r.text) {
     const first_difference = firstDifference(args.text, r.text);
     const meaning =

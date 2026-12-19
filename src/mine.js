@@ -8,7 +8,7 @@ import { STATUS, deploy, deployments, gas, openChain, transact, verifyDeployment
 import { listed, network } from "./hedera.js";
 import { openLedger } from "./ledger.js";
 import { VERDICTS, addressOf, inscribe, link, onChain, program, publicOn, record, row, say, signing, verdictsFor } from "./terminal.js";
-import { readFile, reject, stop, when } from "./util.js";
+import { isEntityId, readFile, reject, stop, when } from "./util.js";
 import { proofHolds } from "./verify.js";
 
 const DAY = 86_400;
@@ -288,14 +288,17 @@ async function mineLaunch(_, o) {
     if (net.name === "mainnet" && days < 7.01) stop("on mainnet, everybody gets a week to read the rules: choose a later --start");
     if (days > 90) stop("--start can be 90 days from now at most");
   }
-  const wallet = await payable(net, o["commission-to"] ?? stop("--commission-to takes the account that earns the commissions"));
+  const filled = !made.at("AntsMine");
+  const wallet = await payable(net, o["commission-to"] ?? stop("--commission-to takes the account that earns the commissions"), { filled });
   const who = o.proposer ?? stop("--proposer takes the account that can propose versions to $ANTS holders and drop a broken one, or nobody");
-  const proposer = who === "nobody" ? ZeroAddress : await payable(net, who);
+  const proposer = who === "nobody" ? ZeroAddress : await payable(net, who, { filled });
+  // People know an account by its number, and this is their last chance to see a wrong one.
+  const called = (typed, address) => (isEntityId(typed) ? `${typed}, which is ${address}` : address);
   const terms = [
     `the first day is ${o.start}`,
-    `$0.001 for each proof goes to ${wallet}`,
+    `$0.001 for each proof goes to ${called(o["commission-to"], wallet)}`,
     ...versions.map((v) => `it counts proofs of ${version(v)}`),
-    proposer === ZeroAddress ? "nobody can ever change that list" : `only ${proposer} can propose further versions to $ANTS holders, and drop a broken one`,
+    proposer === ZeroAddress ? "nobody can ever change that list" : `only ${called(who, proposer)} can propose further versions to $ANTS holders, and drop a broken one`,
   ];
   say("The terms, and nobody can change them afterwards:");
   for (const t of terms) say(`  ${t}`);

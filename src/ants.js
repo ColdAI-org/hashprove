@@ -126,13 +126,19 @@ export async function mineState(chain, at, account) {
   return { ...state, day: Number(day), ends, pot, reward, proofs: Number(proofs), ...(account && { ready: earned.ready, shares: Number(earned.shares) }) };
 }
 
-/** The address of an account that a contract can pay: it must exist, and take money without signing for it. */
-export async function payable(net, text) {
+/**
+ * The address of an account that a contract can pay: it must exist, and take money without signing for it.
+ *
+ * @param o.filled it must hold some HBAR too. A new mine refuses an empty account, which looks to a contract like none at all.
+ *        Hedera's simulation does not show that, as it lends every account some HBAR
+ */
+export async function payable(net, text, { filled = false } = {}) {
   if (!isEntityId(text) && !isAddress(text)) stop(`not an account: ${text}. It looks like 0.0.12345, or like 0x… with 40 digits`);
   const about = (a) => [a.evm_address, a.deleted, a.receiver_sig_required];
   const account = await read(net, `/api/v1/accounts/${text}?transactions=false`, about);
   if (!account?.evm_address || account.deleted) stop(`${net.name} has no account ${text}: send it some HBAR first`);
   if (account.receiver_sig_required) stop(`${text} must sign for everything it receives, so the mine cannot pay it`);
+  if (filled && !(account.balance?.balance > 0)) stop(`${text} holds no HBAR yet, and a new mine takes no empty account: send it 1 HBAR first`);
   return getAddress(account.evm_address);
 }
 
