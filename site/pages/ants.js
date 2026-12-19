@@ -122,6 +122,8 @@ export function ants(c, { assets, logo, help }) {
         <li>Checking proofs earns nothing. A contract cannot see whether somebody really checked one.</li>
         <li>A flaw in a checking program is a flaw in the mine. Whoever can make false proofs earns $ANTS with them until the project drops
           the program. If it is the only one that counts, nobody can drop it.</li>
+        <li>All programs rest on Succinct’s SP1. A flaw in SP1 would be in all of them, and no vote could repair it. There is
+          <a href="/#known-limits">an open question about SP1</a>.</li>
         <li>The project can get its way if nobody votes against it. With a tenth of all $ANTS, it can accept its own program, drop all others,
           and then mine alone if nobody else can use that program. That takes at least 13 weeks. At the start, a few people will hold
           most $ANTS, and the project may be one of them.</li>

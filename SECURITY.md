@@ -153,6 +153,11 @@ version holds other code.
   it. Succinct's own
   [gateway contract](https://github.com/succinctlabs/sp1-contracts/blob/v6.1.0/contracts/src/SP1VerifierGateway.sol) can freeze a
   broken version, but HashProve does not use it. Providers can withdraw their models, and everybody has to move to a new contract.
+- **An open question about SP1.** In May 2026, a [notice of high severity](https://github.com/advisories/GHSA-vj64-rjf3-w3v7) was
+  published about Plonky3, a library that SP1 is built from. It is about the code that draws the random challenges of a proof. Plonky3
+  has repaired it. SP1 6.10.0 has its own copy of that code, without this repair. The notice does not say whether SP1's proofs are
+  affected, and on 2026-12-19 we found no public answer from Succinct. We cannot answer it either. It concerns everybody who relies on
+  SP1 6. A [second notice](https://github.com/advisories/GHSA-3g92-f9ch-qjcm), of low severity, is about the same library's hashes.
 - **A stolen signing key.** The thief can write to your log, withdraw your models and spend the money in the account. They cannot
   change what is in the log already. You cannot give the topic a new key. You have to start a new topic and tell your clients.
 

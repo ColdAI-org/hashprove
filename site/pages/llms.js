@@ -327,6 +327,9 @@ it finds changed, dropped or reordered messages. A mirror node could still inven
 - The contracts have no owner, and nobody can change their code. If one has a flaw, nobody can repair it or stop it.
 - Every check rests on a checking program. Nobody has tried for the project to make one of them accept a false proof. If somebody finds a
   way, every check with that program accepts it.
+- All proofs rest on Succinct's SP1. In May 2026, a weakness in a library that SP1 is built from became public: https://github.com/advisories/GHSA-vj64-rjf3-w3v7
+  The library has repaired it, but SP1 uses its own copy, without this repair. Whether that affects SP1's proofs is not known. The
+  project found no public answer from Succinct as of 2026-12-19.
 - The checking program for FlashProve 0.16 does not do every check of Anthropic's own verifier. The one for FlashProve 2 has made one
   proof so far. It is about Anthropic's toy example, because no real batch is public.
 - Anthropic released both versions of FlashProve as research, and does not maintain them.

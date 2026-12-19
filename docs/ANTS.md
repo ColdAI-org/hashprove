@@ -123,6 +123,8 @@ Nobody can stop the mine.
 - **A flaw in a checking program is a flaw in the mine.** If somebody can make false proofs, they can earn ANTS with them until the
   project drops the program. Those ANTS stay. If it is the only program that counts, nobody can drop it. Then false proofs earn
   ANTS until a better program is accepted, and those who make them can vote against it.
+- **All programs rest on Succinct's SP1.** A flaw in SP1 would be in all of them, and no vote could repair it. There is
+  [an open question about SP1](../SECURITY.md#what-nothing-stops).
 - **The project can get its way if nobody votes against it.** With a tenth of all ANTS, it can accept its own proposal and then drop
   all other programs. If only the project could use the new one, it would mine alone, 13 weeks after the proposal at the earliest.
   A no needs no minimum: one ANTS more than the yes is enough. At the start, a few people will hold most ANTS, and the project may

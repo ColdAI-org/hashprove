@@ -468,6 +468,7 @@ const review = (c) => html`<section class="review wide" id="review" aria-labelle
 // ------------------------------------------------------------------------------------------------ the last word
 
 const NAMES_NO_MODEL = "https://github.com/anthropics/FlashProve/blob/main/guide/known-limits.md#if-you-check-replies";
+const SP1_NOTICE = "https://github.com/advisories/GHSA-vj64-rjf3-w3v7";
 const NOT_PORTED = "https://github.com/trustless-ai/flashprove-onchain-verifier/blob/v1.1.2/rust-verifier/fp-core/src/verifier/run_stage.rs#L10-L13";
 
 /** What can go wrong, in plain words. The footer of every page leads here. */
@@ -485,6 +486,9 @@ const known = (c) => html`<section class="start wide" id="known-limits" aria-lab
     <div><dt>False proofs</dt><dd>Every check rests on a checking program. Nobody has tried for us to make one of them accept a false proof. If
       somebody finds a way, this page and the contract accept that proof too. It also earns $ANTS until the project drops the program, and the
       last program that counts cannot be dropped.</dd></div>
+    <div><dt>An open question about SP1</dt><dd>All proofs here rest on Succinct’s SP1. In May 2026, <a href="${SP1_NOTICE}">a weakness</a> in a
+      library that SP1 is built from became public. The library has repaired it, but SP1 uses its own copy, without this repair. Whether
+      that affects SP1’s proofs, we do not know. We found no public answer from Succinct as of 19 December 2026.</dd></div>
     <div><dt>FlashProve 0.16</dt><dd>Its checking program, by trustless-ai, does not do every check that Anthropic’s own verifier does, and
       <a href="${NOT_PORTED}">its source says so</a>.</dd></div>
     <div><dt>FlashProve 2</dt><dd>It gives each reply a score. Only score 0 means exactly what the model gives. Anything above is evidence, and
