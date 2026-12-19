@@ -7,9 +7,9 @@ The Hedera network, a public ledger, can keep a record of which model was promis
 
 HashProve is an independent project, not affiliated with or endorsed by Anthropic. It uses Anthropic's FlashProve.
 
-**Status:** HashProve is new. We reviewed and tested it ourselves, and nobody outside the project has audited it. Where a mistake would
-cost a lot, do not rely on it alone, and read the [known limits](SECURITY.md#known-limits). [hashprove.dev](https://hashprove.dev/#status)
-says what is live on Hedera.
+**Status:** HashProve has been [live on Hedera's main network](#on-hederas-main-network) since 2026-12-19, and it is new. We reviewed and
+tested it ourselves, and nobody outside the project has audited it. Where a mistake would cost a lot, do not rely on it alone, and read
+the [known limits](SECURITY.md#known-limits).
 
 ## Only want to seal a chat answer?
 
@@ -125,6 +125,24 @@ its own. No key can change or delete this contract or a topic, but both have an 
 | Free reading | Mirror nodes (servers with a copy of the ledger) | No key and no fee. The tool recomputes the log's running hash from message 1. This shows that the log is consistent with itself. It does not show that the log is the real one: a mirror node could invent a whole log. Asking a second mirror node narrows this. |
 | Certificates that people show or own | Consensus Service and Token Service | A "hashinal" ([HCS-1](https://hcs-improvement-proposals.pages.dev/docs/standards/hcs-1) file, [HCS-5](https://hcs-improvement-proposals.pages.dev/docs/standards/hcs-5) NFT) holds the whole certificate on the ledger, in a public format. |
 
+## On Hedera's main network
+
+No key can change or delete any of these.
+
+| What | Where |
+|---|---|
+| HashProve, which checks proofs and records the results | [`0x86A57827CFe6402e9E55d6563D11358D6c9E62d5`](https://hashscan.io/mainnet/contract/0x86A57827CFe6402e9E55d6563D11358D6c9E62d5) |
+| The mine, which makes $ANTS from 2026-12-28 on | [`0x9e002401595F8909633f431c2d934A0200b0Ef12`](https://hashscan.io/mainnet/contract/0x9e002401595F8909633f431c2d934A0200b0Ef12) |
+| The votes of $ANTS holders | [`0x85A60E27F44f47D04eD73000b965629990fF7ed0`](https://hashscan.io/mainnet/contract/0x85A60E27F44f47D04eD73000b965629990fF7ed0) |
+| $ANTS, the token | [`0.0.10991266`](https://hashscan.io/mainnet/token/0.0.10991266) |
+
+These two commands compare them with this package, byte by byte:
+
+```
+npx hashprove contract --network mainnet
+npx hashprove mine status --network mainnet
+```
+
 ## Private by default
 
 `seal` publishes one 32-byte hash for a whole batch of proofs. Nobody can read from it which model, which prompt, which reply or
@@ -204,13 +222,13 @@ program for FlashProve 0.16, by trustless-ai. The fourth is ours, for FlashProve
 
 | Name in this package | Program file | Example proof |
 |---|---|---|
-| `hashprove-flashprove2-0.1.0` | [in this project](programs/flashprove2), built on one Mac | none yet |
+| `hashprove-flashprove2-0.1.0` | [in this project](programs/flashprove2), built on one Mac | `fixtures/flashprove2-program`, only of Anthropic's toy, so no contract accepts it |
 | `trustless-ai-1.1.1` | [published](https://github.com/trustless-ai/flashprove-onchain-verifier/releases/tag/v1.1.1), built in Docker | `fixtures/small-1.1.1` |
 | `trustless-ai-1.1.0` | [published](https://github.com/trustless-ai/flashprove-onchain-verifier/releases/tag/v1.1.0) | `fixtures/small` |
 | `trustless-ai-1.1.2` | [not published](https://github.com/trustless-ai/flashprove-onchain-verifier/releases/tag/v1.1.2), so nobody else can make new proofs for it | `fixtures/full-size` |
 
 Then follow [docs/MAINNET.md](docs/MAINNET.md), first on testnet. Steps 1 to 5 there make a log, record your model and seal a proof. The
-project puts the contracts on Hedera, so you do not deploy any: [hashprove.dev](https://hashprove.dev/#status) says whether they are live.
+project's contracts are [on Hedera already](#on-hederas-main-network), so you do not deploy any.
 
 ## Tests and credits
 

@@ -1,6 +1,6 @@
 # Security
 
-**Status on 2026-12-19:** version 0.1.0. The [known limits](#known-limits) are at the end of this page.
+**Status on 2026-12-19:** version 0.1.1, live on Hedera's main network. The [known limits](#known-limits) are at the end of this page.
 
 - **Nobody from outside has audited HashProve.**
 - **One check is still open.** Nobody has tried to attack the checking programs for us. There are two, one for each version of

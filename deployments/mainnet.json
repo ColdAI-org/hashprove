@@ -1,0 +1,34 @@
+{
+  "network": "mainnet",
+  "chainId": 295,
+  "contracts": {
+    "SP1Verifier": {
+      "transaction": "0x6b0a5206a0bf3629f8eaf33f5ee99589fd29777a8cab51335997f7832d61165a",
+      "address": "0xF20c6Cb20FBD7aCD60592D07f016ae9502d933d9",
+      "gasUsed": 1510757
+    },
+    "FlashProveZKVerifier": {
+      "transaction": "0xa5d2281bfb126ea925446378e1e9dccda3996d0f363827e7326d6c6317641f7c",
+      "address": "0x50ccdFe94123BAD7E4C033911555d08a9B7ed0ac",
+      "gasUsed": 726285
+    },
+    "HashProve": {
+      "transaction": "0x7a6084912dd9267eacb0297c10f839313bfdd7645998c08857b8ae63873f7150",
+      "address": "0x86A57827CFe6402e9E55d6563D11358D6c9E62d5",
+      "gasUsed": 1254350
+    },
+    "AntsMine": {
+      "transaction": "0xfd47eeb8b4ac44cb9d6fdeb43d3d547e560ce9892bb5a34d349d56f0d91dbbfb",
+      "address": "0x9e002401595F8909633f431c2d934A0200b0Ef12",
+      "gasUsed": 4088408
+    }
+  },
+  "files": {
+    "picture": "hcs://1/0.0.10991263",
+    "description": "hcs://1/0.0.10991264"
+  },
+  "token": "0.0.10991266",
+  "opensAt": 1798416000,
+  "vote": "0x85A60E27F44f47D04eD73000b965629990fF7ed0",
+  "voteId": "0.0.10991267"
+}
