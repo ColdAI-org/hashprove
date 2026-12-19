@@ -19,11 +19,11 @@ fp2 run programs=FOLDER ids=FILE batch=FOLDER requests=FILE out=FOLDER [leaves=N
     All but the public values are as private as the replies.
 
 fp2 prove out=FOLDER [elf=FILE]
-    Makes the Groth16 proof for an earlier run, and writes bundle.bin, the 640 bytes that contracts take. NOT TESTED.
-    It needs a build with --features cuda on Linux with an NVIDIA GPU, Docker for the last step, and network for SP1's circuit
-    files, 6 GB. trustless-ai's proof of 27 billion cycles with the same SP1 took 66 minutes on an A100, 26 GB of its memory
-    and 12 GB of the machine's. README.md says how many cycles a full batch may take.
-    A build without that feature proves on the processor, which is far slower.
+    Makes the Groth16 proof for an earlier run, and writes bundle.bin, the 640 bytes that contracts take.
+    It needs Linux, an NVIDIA GPU with 26 GB free, network for SP1's circuit files, 6 GB, and a build with
+    --features cuda,sp1-sdk/native-gnark. Anthropic's toy, 0.9 billion cycles, took 7 minutes on an A40. trustless-ai's proof of
+    27 billion cycles with the same SP1 took 66 minutes on an A100. README.md says how many cycles a full batch may take.
+    A build without cuda proves on the processor, which is far slower. One without native-gnark needs Docker for the last step.
 
 fp2 key [elf=FILE]
     Prints the SHA-256 of the program and its key.

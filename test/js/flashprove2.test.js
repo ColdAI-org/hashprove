@@ -19,7 +19,10 @@ import {
   sealBatches,
   verifyBatch,
 } from "../../src/flashprove2.js";
+import { parseBundle } from "../../src/bundle.js";
+import { PROGRAMS, check as checkProof } from "../../src/check.js";
 import { sha256 } from "../../src/util.js";
+import { proofHolds } from "../../src/verify.js";
 
 const at = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const toy = at("fixtures/flashprove2/toy");
@@ -265,8 +268,21 @@ const open = (o, request) => {
   return { ...rest, ...replies[0] };
 };
 
+const theirs = (name) => readFileSync(at(`fixtures/flashprove2-program/${name}`));
+
+test("the first proof of the SP1 program is a real one, and it says that it proves nothing about a model", async () => {
+  const { vkey } = PROGRAMS["hashprove-flashprove2-0.1.0"];
+  const bundle = parseBundle(theirs("bundle.bin"));
+  assert.equal(bundle.publicValues.toString("hex"), theirs("public-values.hex").toString().trim());
+  assert.deepEqual([bundle.verdict, bundle.commitment], ["NOT A VERIFICATION", MODEL]);
+  assert.equal(await proofHolds(vkey, bundle), true);
+  assert.equal(await proofHolds(vkey, { ...bundle, proof: changed(bundle.proof, 200) }), false);
+  assert.equal(await proofHolds(PROGRAMS["trustless-ai-1.1.2"].vkey, bundle), false);
+  const path = at("fixtures/flashprove2-program/bundle.bin");
+  await assert.rejects(checkProof(path, { commitment: MODEL, program: vkey }), { ...bad, message: /NOT A VERIFICATION/ });
+});
+
 test("the file that the SP1 program's host writes for a customer opens to the program's own public values", () => {
-  const theirs = (name) => readFileSync(at(`fixtures/flashprove2-program/${name}`));
   const [request] = parseRequests(theirs("request.json"));
   const r = openReply(parseReply(theirs("reply.json")), request, { toys: true });
   const said = Buffer.from(theirs("public-values.hex").toString().trim(), "hex");

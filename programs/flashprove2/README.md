@@ -100,11 +100,20 @@ SP1. At that rate a `fastest` batch with greedy replies takes 40 to 45 minutes, 
 The verifier's heap peaks at 73 to 140 MB for a full batch. SP1's executor took 2.2 GB for the toy, and 4.6 GB at
 one look during a full batch.
 
+**The proof about the toy.** `fp2 prove` made it on 2026-12-19, on one NVIDIA A40 with 48 GB and a server with 96 processor threads:
+5 minutes on the GPU, which took 26 GB of its memory, and 2 minutes on the processor for the last step, Groth16. The first run also
+loads 6 GB of SP1's circuit files. The result is
+[fixtures/flashprove2-program/bundle.bin](../../fixtures/flashprove2-program/bundle.bin). Succinct's verifier contract accepts it, on a
+local chain and on Hedera's test network, and refuses it with one changed digit, with other public values and under another key.
+
+    cd host && cargo build --release --features cuda,sp1-sdk/native-gnark   # Linux, with an NVIDIA GPU, Go and clang
+
+Without `native-gnark`, the last step needs Docker.
+
 ## Not tested
 
 - A real batch, for want of one. So verdicts 1, 2 and 3 have never come out of the program itself.
-- `fp2 prove`. It compiles, and that is all we know. It needs Linux, an NVIDIA GPU with about 26 GB free, and Docker.
-- A build on Linux.
+- Building the program itself on Linux. The proof used the file in `out/`, which comes from a Mac.
 - Nobody outside has audited the program.
 
 `verifier/` is Anthropic's work under Apache 2.0, with parts under CC0, ISC and MIT. See its LICENSE, NOTICE and `third_party/`.

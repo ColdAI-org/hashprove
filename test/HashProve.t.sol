@@ -72,6 +72,10 @@ contract SlowVerifier is IProofVerifier {
     }
 }
 
+interface ISP1 {
+    function verifyProof(bytes32 programVKey, bytes calldata publicValues, bytes calldata proof) external view;
+}
+
 contract Decoder {
     function decode(bytes memory pv) external pure returns (FlashProvePublicValues.Values memory) {
         return FlashProvePublicValues.decode(pv);
@@ -91,6 +95,7 @@ contract HashProveTest {
     }
 
     HashProve private hp;
+    ISP1 private succinct;
     Fixture private full;
     Fixture private small;
     bytes32 private fullModel;
@@ -108,6 +113,7 @@ contract HashProveTest {
             sha256(sp1.code) == 0x7cde81642f1be1b21970c2cbfe19635d038cb0a33a124db71e3cee3acc96a781,
             "not Succinct's verifier"
         );
+        succinct = ISP1(sp1);
         hp = new HashProve(new FlashProveZKVerifier(sp1));
         full = load("fixtures/full-size");
         small = load("fixtures/small");
@@ -138,6 +144,22 @@ contract HashProveTest {
     }
 
     // ------------------------------------------------------------------------------- real proofs
+
+    /// Our program for FlashProve 2 made this one on 2026-12-19. Anthropic publishes only a toy, so its verdict is 4. The proof is
+    /// good, and no model can accept it.
+    function test_the_first_proof_for_FlashProve_2() public {
+        bytes32 program = 0x00f8bc5b5f065e8e7ef5fcaa4ca9aaaa863aa31be6bc0c0e4a07243e86fe3cf3;
+        bytes memory bundle = vm.readFileBinary("fixtures/flashprove2-program/bundle.bin");
+        (bytes memory pv, bytes memory proof) = abi.decode(bundle, (bytes, bytes));
+        succinct.verifyProof(program, pv, proof);
+        FlashProvePublicValues.Values memory v = new Decoder().decode(pv);
+        require(v.verdict == 4, "not the toy");
+        bytes32 model = v.commitmentId;
+        eq(hp.checkProof(model, program, 6, v.inputDigest, v.resultV1Digest, bundle), HashProve.Status.VerdictNotAccepted);
+        pv[8] = bytes1(uint8(1)); // nobody can write a YES in its place
+        bundle = abi.encode(pv, proof);
+        eq(hp.checkProof(model, program, 6, v.inputDigest, v.resultV1Digest, bundle), HashProve.Status.ProofRejected);
+    }
 
     function test_real_proofs_pass() public {
         eq(status(fullModel, full), HashProve.Status.Accepted);

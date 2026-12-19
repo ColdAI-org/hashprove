@@ -5,6 +5,7 @@ use batch::Input;
 use sha2::{Digest as _, Sha256};
 use sp1_sdk::blocking::{ProveRequest, Prover, ProverClient, SP1Stdin};
 use sp1_sdk::{Elf, ExecutionReport, HashableKey, ProvingKey};
+use std::mem::ManuallyDrop;
 use std::panic::catch_unwind;
 use std::path::Path;
 
@@ -85,7 +86,10 @@ pub fn prove(elf: &[u8], input: &Input) -> Result<(String, Vec<u8>), Fail> {
     let client = ProverClient::builder().cuda().build();
     #[cfg(not(feature = "cuda"))]
     let client = ProverClient::builder().cpu().build();
-    let key = client.setup(Elf::from(elf.to_vec())).map_err(|e| e.to_string())?;
+    // sp1-cuda 6.10.0 cleans up in a task of Tokio, and panics where there is no runtime, as here: after the proof is made, and
+    // before anybody has it. So these two are never dropped. The process ends soon, and SP1's server on the GPU ends with it.
+    let client = ManuallyDrop::new(client);
+    let key = ManuallyDrop::new(client.setup(Elf::from(elf.to_vec())).map_err(|e| e.to_string())?);
     let proof = client.prove(&key, stdin(input)).groth16().run().map_err(|e| e.to_string())?;
     client.verify(&proof, key.verifying_key(), None)?;
     if proof.public_values.as_slice() != expected {
