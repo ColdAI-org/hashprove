@@ -5,7 +5,7 @@ import { ants, antsMine, antsVote, mineState, payable, tokenDescription, verifyM
 import { parseBundle } from "./bundle.js";
 import { PROGRAMS, programKey, programName } from "./check.js";
 import { STATUS, deploy, deployments, gas, openChain, transact, verifyDeployment } from "./contracts.js";
-import { listed, network } from "./hedera.js";
+import { listed, network, read } from "./hedera.js";
 import { openLedger } from "./ledger.js";
 import { VERDICTS, addressOf, inscribe, link, onChain, program, publicOn, record, row, say, signing, verdictsFor } from "./terminal.js";
 import { isEntityId, readFile, reject, stop, when } from "./util.js";
@@ -128,7 +128,7 @@ const mineOpen = ([file], o) =>
     if (!first) stop(`this model is open already, and its proofs pay ${before}`);
     const call = await args();
     say(`All proofs of this model will pay ${payout}. This one only shows that you can prove the model: it counts once you mine it`);
-    await price(500_000, 1_000_000);
+    await price(530_000, 2_000_000);
     const { hash } = await send(chain, mine, "open", call);
     say(`OPENED in ${hash}: the proofs of this model pay ${payout}`);
     return { transaction: hash, payout };
@@ -140,7 +140,7 @@ const mineProof = ([file], o) =>
     if (s.pot < 1000n) stop(WHY.NothingLeft());
     const call = await args();
     say(`The proofs of this model ${first ? "will " : ""}pay ${first ? payout : before}`);
-    await price(first ? 600_000 : 340_000, 1_000_000, [0.001, 0.0011]);
+    await price(first ? 600_000 : 375_000, 2_000_000, [0.001, 0.0011]);
     const due = s.commission + s.commission / 10n; // the rate may move on the way
     const { hash } = await send(chain, mine, "mine", call, due);
     say(`MINED in ${hash}: ${payout} gets a share of today's pot, to claim after midnight UTC`);
@@ -331,7 +331,10 @@ async function mineLaunch(_, o) {
     if (String([at.hashProve, at.versions, at.proposer, at.opensAt, at.wallet, at.memo]) !== String(args)) {
       stop(`the mine at ${address} exists already, with other terms, and nobody can change them. See: hashprove mine status`);
     }
-    made.done.token = at.token; // the website shows it, and only a launch that came to its end writes it down
+    // What the website shows, and what it asks wallets to sign for. Only a launch that came to its end writes it down.
+    await listed(net, `contracts/${at.vote}`);
+    const { contract_id: voteId } = await read(net, `/api/v1/contracts/${at.vote}`);
+    Object.assign(made.done, { token: at.token, opensAt: at.opensAt, vote: at.vote, voteId });
     made.save();
     say(`mine ${address}${link(net, `contract/${address}`)}`);
     say(`token ANTS ${at.token}${link(net, `token/${at.token}`)}`);

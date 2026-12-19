@@ -10,7 +10,7 @@ import { runningHash } from "../../src/hedera.js";
 
 const { proto } = HieroProto;
 const OK = proto.ResponseCodeEnum;
-const FEES = { topic: 0.02, message: 0.0008, token: 1, mint: 0.02 }; // dollars
+const FEES = { topic: 0.02, message: 0.0008, token: 1, mint: 0.02, allow: 0.05, call: 0.005 }; // dollars
 const RATE = { cent_equivalent: 5, hbar_equivalent: 1 };
 const DAYS = 86_400;
 const num = (v) => Number(v?.toString() ?? 0);
@@ -22,6 +22,7 @@ export async function fakeHedera({ account = "0.0.1001", publicKey, address }) {
     topics: new Map(), tokens: new Map(), receipts: new Map(), contracts: new Map(), accounts: new Map(),
     findContract: null, findToken: null, lie: {}, sent: 0, last: null, poor: false, refuse: null, refuseAfter: 0, loseAnswers: 0, repeated: "DUPLICATE_TRANSACTION",
     transactions: [], tinybars: 100_00000000, since: 1_700_000_000, nodes: ["0.0.3"], // what only the website asks for
+    evm: null, // the chain that has the contracts, see harness.js: `now`, `read`, `send` and the `address` of an entity
   };
   let next = 5000;
   /** Puts a message at the end of a topic. */
@@ -38,14 +39,14 @@ export async function fakeHedera({ account = "0.0.1001", publicKey, address }) {
 
   const now = () => `${clock / 1_000_000_000n}.${String(clock % 1_000_000_000n).padStart(9, "0")}`;
   /** Keeps a transaction, as the mirror node lists it. */
-  function keep(body, entity_id) {
+  function keep(body, entity_id, result = "SUCCESS") {
     const { accountID, transactionValidStart: start } = body.transactionID;
     const transaction_id = `${id(accountID, "accountNum")}-${num(start.seconds)}-${String(start.nanos).padStart(9, "0")}`;
-    const name = { consensusCreateTopic: "CONSENSUSCREATETOPIC", consensusSubmitMessage: "CONSENSUSSUBMITMESSAGE" }[body.data];
-    state.transactions.push({ transaction_id, name, entity_id, result: "SUCCESS", consensus_timestamp: now(), nonce: 0, scheduled: false });
+    const name = { consensusCreateTopic: "CONSENSUSCREATETOPIC", consensusSubmitMessage: "CONSENSUSSUBMITMESSAGE" }[body.data] ?? body.data.toUpperCase();
+    state.transactions.push({ transaction_id, name, entity_id, result, consensus_timestamp: now(), nonce: 0, scheduled: false });
   }
 
-  function apply(body, signed) {
+  async function apply(body, signed) {
     // A compressed ECDSA key has 33 bytes, and an Ed25519 key has 32.
     const signedBy = (hex) =>
       signed.sigMap.sigPair.some((p) => {
@@ -56,7 +57,7 @@ export async function fakeHedera({ account = "0.0.1001", publicKey, address }) {
     if (!state.signers.has(payer)) return { status: OK.PAYER_ACCOUNT_NOT_FOUND };
     if (!signedBy(state.signers.get(payer))) return { status: OK.INVALID_SIGNATURE };
     const hbar = (dollars) => (dollars * 100 * RATE.hbar_equivalent) / RATE.cent_equivalent;
-    const kind = { consensusCreateTopic: "topic", consensusSubmitMessage: "message", tokenCreation: "token", tokenMint: "mint" }[body.data];
+    const kind = { consensusCreateTopic: "topic", consensusSubmitMessage: "message", tokenCreation: "token", tokenMint: "mint", cryptoApproveAllowance: "allow", contractCall: "call" }[body.data];
     if (num(body.transactionFee) / 1e8 < hbar(FEES[kind])) return { status: OK.INSUFFICIENT_TX_FEE };
     if (state.poor) return { status: OK.INSUFFICIENT_PAYER_BALANCE };
     if (state.refuse === kind) return { status: OK.BUSY };
@@ -86,18 +87,30 @@ export async function fakeHedera({ account = "0.0.1001", publicKey, address }) {
       state.tokens.set(`0.0.${next}`, { ...body.tokenCreation, nfts: [] });
       return { status: OK.SUCCESS, tokenID: { tokenNum: next++ } };
     }
+    if (kind === "allow" || kind === "call") {
+      // A node takes such a transaction first, and then the chain decides
+      const { contractID, gas, functionParameters } = body.contractCall ?? {};
+      const [{ tokenId, spender, owner, amount } = {}] = body.cryptoApproveAllowance?.tokenAllowances ?? [];
+      if (owner && id(owner, "accountNum") !== payer) return { status: OK.INVALID_SIGNATURE };
+      const entity = contractID ? id(contractID, "contractNum") : id(tokenId, "tokenNum");
+      const does = contractID ? { gas: num(gas), data: `0x${Buffer.from(functionParameters).toString("hex")}` } : { allow: id(spender, "accountNum"), amount: BigInt(amount.toString()) };
+      const went = await state.evm.send(payer, entity, does);
+      clock += 1_234_567_891n;
+      keep(body, entity, went ? "SUCCESS" : "CONTRACT_REVERT_EXECUTED");
+      return { status: OK.SUCCESS };
+    }
     const token = state.tokens.get(id(body.tokenMint.token, "tokenNum"));
     if (!token) return { status: OK.INVALID_TOKEN_ID };
     token.nfts.push(...body.tokenMint.metadata.map((m) => Buffer.from(m)));
     return { status: OK.SUCCESS, serialNumbers: [token.nfts.length] };
   }
 
-  const submit = (call, done) => {
+  const submit = async (call, done) => {
     const signed = proto.SignedTransaction.decode(proto.Transaction.decode(call.request).signedTransactionBytes);
     const body = proto.TransactionBody.decode(signed.bodyBytes);
     const key = JSON.stringify(body.transactionID);
     if (state.receipts.has(key)) return done(null, answer(proto.TransactionResponse, { nodeTransactionPrecheckCode: OK[state.repeated] }));
-    const receipt = apply(body, signed);
+    const receipt = await apply(body, signed);
     const refused = receipt.status !== OK.SUCCESS;
     if (!refused) state.receipts.set(key, receipt);
     if (!refused && state.loseAnswers > 0 && state.loseAnswers--) return done({ code: grpc.status.UNAVAILABLE, message: "lost" });
@@ -115,7 +128,8 @@ export async function fakeHedera({ account = "0.0.1001", publicKey, address }) {
     node.addService(Object.fromEntries(Object.keys(methods).map((m) => [m, raw(`/proto.${name}/${m}`)])), methods);
   service("ConsensusService", { createTopic: submit, submitMessage: submit });
   service("TokenService", { createToken: submit, mintToken: submit });
-  service("CryptoService", { getTransactionReceipts: receipts });
+  service("CryptoService", { getTransactionReceipts: receipts, approveAllowances: submit });
+  service("SmartContractService", { contractCallMethod: submit });
   const nodePort = await new Promise((ok, no) =>
     node.bindAsync("127.0.0.1:0", grpc.ServerCredentials.createInsecure(), (e, port) => (e ? no(e) : ok(port))),
   );
@@ -143,13 +157,22 @@ export async function fakeHedera({ account = "0.0.1001", publicKey, address }) {
     return lie.hideAfter === undefined ? all : all.slice(0, lie.hideAfter);
   };
   const routes = [
+    [/^\/contracts\/call$/, async (_, __, { from, to, data }) => {
+      const { result, refusal } = await state.evm.read({ from, to, data });
+      return result ? { result } : { status: 400, _status: { messages: [{ message: "CONTRACT_REVERT_EXECUTED", detail: "", data: refusal }] } };
+    }],
+    [/^\/accounts\/([\d.]+)\/tokens$/, async ([a], query) => ({ tokens: await state.evm.holds(a, query.get("token.id")) })],
+    [/^\/accounts\/([\d.]+)\/allowances\/tokens$/, async ([a], query) => ({ allowances: await state.evm.allows(a, query.get("token.id"), query.get("spender.id")) })],
     [/^\/accounts\/(.+)$/, ([a]) => {
       const own = { account, evm_address: address.toLowerCase(), deleted: false, receiver_sig_required: false, key: shown(publicKey), balance: { balance: state.tinybars }, created_timestamp: `${state.since}.000000001` };
       return [own, ...state.accounts.values()].find((x) => [x.account, x.evm_address].includes(a.toLowerCase())) ?? null;
     }],
     [/^\/network\/exchangerate$/, () => ({ current_rate: RATE })],
     [/^\/network\/nodes$/, () => ({ nodes: state.nodes.map((node_account_id) => ({ node_account_id })) })],
-    [/^\/blocks$/, () => ({ blocks: [{ timestamp: { from: now(), to: now() } }] })],
+    [/^\/blocks$/, async () => {
+      const time = (await state.evm?.now?.()) ?? now();
+      return { blocks: [{ timestamp: { from: time, to: time } }] };
+    }],
     [/^\/transactions\/([\d.-]+)$/, ([t]) => {
       const transactions = state.transactions.filter((x) => x.transaction_id === t);
       return transactions.length ? { transactions } : null;
@@ -204,10 +227,14 @@ export async function fakeHedera({ account = "0.0.1001", publicKey, address }) {
     const url = new URL(req.url, "http://x");
     if (state.lie.status) return res.writeHead(state.lie.status).end("{}");
     if (state.lie.answer) return res.writeHead(200).end(state.lie.answer);
+    let sent = "";
+    for await (const part of req) sent += part;
     for (const [pattern, reply] of routes) {
       const m = pattern.exec(url.pathname.replace(/^\/api\/v1/, ""));
-      const body = m && (await reply(m.slice(1), url.searchParams));
-      if (body) return res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(body));
+      const found = m && (await Promise.resolve(reply(m.slice(1), url.searchParams, sent && JSON.parse(sent))).catch(() => res.destroy()));
+      if (res.destroyed) return; // the chain behind it is gone
+      const { status = 200, ...body } = found || {};
+      if (Object.keys(body).length) return res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
     }
     res.writeHead(404).end('{"_status":{"messages":[{"message":"Not found"}]}}');
   });

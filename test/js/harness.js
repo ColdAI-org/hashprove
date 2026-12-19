@@ -7,7 +7,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Interface, Transaction, Wallet, toQuantity } from "ethers";
+import { Interface, Transaction, Wallet, getCreateAddress, toQuantity } from "ethers";
 import { fakeHedera, selfKey } from "./fake-hedera.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -96,15 +96,20 @@ async function startRelay(chain) {
 /** Lists the contracts of the local chain the way Hedera's mirror node does: with what created them. */
 function listContracts(chain, state) {
   let next = 1;
+  const list = async (address, bytecode) => {
+    const at = address.toLowerCase();
+    const number = 90_000_000 + state.contracts.size;
+    const { result: runtime_bytecode } = await chain.rpc("eth_getCode", [at, "latest"]);
+    if (runtime_bytecode !== "0x") state.contracts.set(at, { contract_id: `0.0.${number}`, evm_address: at, admin_key: selfKey(number), deleted: false, bytecode, runtime_bytecode });
+  };
   return async (address) => {
     const last = Number((await chain.rpc("eth_blockNumber")).result);
     for (; next <= last; next++) {
       const { result } = await chain.rpc("eth_getBlockByNumber", [toQuantity(next), true]);
       for (const tx of result.transactions.filter((t) => !t.to)) {
-        const at = (await chain.rpc("eth_getTransactionReceipt", [tx.hash])).result.contractAddress.toLowerCase();
-        const number = 90_000_000 + state.contracts.size;
-        const { result: runtime_bytecode } = await chain.rpc("eth_getCode", [at, "latest"]);
-        state.contracts.set(at, { contract_id: `0.0.${number}`, admin_key: selfKey(number), deleted: false, bytecode: tx.input, runtime_bytecode });
+        const { contractAddress } = (await chain.rpc("eth_getTransactionReceipt", [tx.hash])).result;
+        await list(contractAddress, tx.input);
+        await list(getCreateAddress({ from: contractAddress, nonce: 1 }), null); // what that contract made itself: the votes of the mine
       }
     }
     return state.contracts.get(address.toLowerCase()) ?? null;
@@ -159,6 +164,34 @@ async function addTokenService(chain, state) {
     };
   };
   return { token: slot(TOKEN), balanceOf: async (who) => (await ask("balanceOf", slot(TOKEN), who))[0] };
+}
+
+/**
+ * What somebody's wallet and the mirror node need from the local chain, for the website's tests.
+ * @param addresses entity (0.0.12345) => address, for everybody who takes part
+ */
+export function openEvm({ chain, net }, token, addresses) {
+  const hex = async (to, data, from) => {
+    const { result, error } = await chain.rpc("eth_call", [{ from, to, data }, "latest"]);
+    return { result, refusal: error && (error.data ?? "0x") };
+  };
+  const erc20 = new Interface(["function balanceOf(address) view returns (uint256)", "function allowance(address, address) view returns (uint256)", "function approve(address, uint256)"]);
+  const number = async (name, ...args) => Number((await hex(token.address, erc20.encodeFunctionData(name, args.map((a) => addresses[a])))).result);
+  net.state.evm = {
+    now: async () => `${Number((await chain.rpc("eth_getBlockByNumber", ["latest", false])).result.timestamp)}.000000001`,
+    read: ({ from, to, data }) => hex(to, data, from),
+    async send(payer, entity, { allow, amount, data, gas = 1_000_000 }) {
+      const call = { from: addresses[payer], to: addresses[entity], gas: toQuantity(gas), data: data ?? erc20.encodeFunctionData("approve", [addresses[allow], amount]) };
+      const { result, error } = await chain.rpc("eth_sendTransaction", [call]);
+      if (error) throw new Error(`the local chain did not take it: ${error.message}`);
+      for (;;) {
+        const { result: receipt } = await chain.rpc("eth_getTransactionReceipt", [result]); // null until it is in a block
+        if (receipt) return Number(receipt.status) === 1;
+      }
+    },
+    holds: async (account, id) => (id === token.id ? [{ token_id: id, balance: await number("balanceOf", account) }].filter((t) => t.balance) : []),
+    allows: async (account, id, spender) => (id === token.id ? [{ owner: account, spender, token_id: id, amount: await number("allowance", account, spender) }].filter((a) => a.amount) : []),
+  };
 }
 
 export async function harness() {

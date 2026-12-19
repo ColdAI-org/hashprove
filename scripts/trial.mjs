@@ -24,7 +24,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DIR = o.folder ?? join(ROOT, "trial");
 const STATE = join(DIR, "state.json");
 const KEY = o.account ?? "hashprove-trial";
-const ENOUGH = 60; // HBAR. The faucet gives 100
+const ENOUGH = 60; // HBAR. In 24 hours, the faucet gives 100 to whoever signs in, and 10 to others
 const env = { ...process.env, PATH: `${process.env.PATH}:${join(homedir(), ".foundry/bin")}` };
 
 const print = (line) => {
@@ -144,7 +144,7 @@ if (!o.account) {
       print(`The test account is ${account}, with ${hbar} HBAR.`);
       break;
     }
-    if (!told) print(`\nGet free HBAR for the test network:\n\n  1. Open https://portal.hedera.com/faucet\n  2. Enter this address: ${address}\n\nThis run goes on by itself when they arrive.`);
+    if (!told) print(`\nGet free HBAR for the test network:\n\n  1. Open https://portal.hedera.com/faucet, and sign in: without an account it gives too little\n  2. Get 100 HBAR for this address: ${address}\n\nThis run goes on by itself when they arrive.`);
     told = true;
     await sleep(5_000);
   }

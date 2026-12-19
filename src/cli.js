@@ -419,7 +419,7 @@ async function runSettle([file], o) {
     const [taken, used, verdict] = await Promise.all([contract.settledTask(me, task), contract.settledProof(me, proof[1]), contract.check(...proof)]);
     const would = BigInt(taken) ? "TaskAlreadySettled" : used ? "ProofAlreadySettled" : STATUS[Number(verdict)];
     if (would !== "Accepted") reject(`the contract would refuse it: ${would}`);
-    await agree(gas(335_000, 900_000));
+    await agree(gas(335_000, 2_000_000));
     tell(`task ${task}`);
     const { events, hash, receipt } = await transact(chain, contract, "verify", [task, ...proof]);
     const status = STATUS[Number(events.find((e) => e?.name === "Outcome")?.args.status)];

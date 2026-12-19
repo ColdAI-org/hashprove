@@ -87,7 +87,10 @@ it("the project launches the mine once, with its picture on Hedera and nothing m
   assert.ok(r.out.startsWith(terms.join("\n") + "\n"), "the terms are shown before anything is sent\n" + r.out);
   const made = JSON.parse(readFileSync(record));
   mine = made.contracts.AntsMine.address;
-  assert.equal(made.token, "0.0.4097", "the website takes it from here");
+  const vote = getCreateAddress({ from: mine, nonce: 1 });
+  const { contract_id: voteId } = h.net.state.contracts.get(vote.toLowerCase());
+  const { token, opensAt, vote: at, voteId: number } = made;
+  assert.deepEqual([token, opensAt, at, number], ["0.0.4097", Date.parse(start) / 1000, vote, voteId], "the website takes these from here");
   assert.ok(before - (await balance(h.address)) < 10n ** 18n, "what the token did not cost came back");
 
   const { out, last } = await h.ok("mine", "status", "--network", "local");

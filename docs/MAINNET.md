@@ -19,9 +19,9 @@ node scripts/trial.mjs
 ```
 
 It makes a key for testnet, shows its address, and waits until you have got free HBAR for it at
-[Hedera's faucet](https://portal.hedera.com/faucet). After that, it needs nothing from you for about 20 minutes. At the end you should see
-`ALL 27 STEPS WORK`. If it stops, run the same command again: it goes on where it stopped. If it stops at the same step again, find out why
-before you go on.
+[Hedera's faucet](https://portal.hedera.com/faucet). Sign in there first: without an account it gives 10 HBAR a day, and the trial needs 60.
+After that, it needs nothing from you for about 20 minutes. At the end you should see `ALL 27 STEPS WORK`. If it stops, run the same
+command again: it goes on where it stopped. If it stops at the same step again, find out why before you go on.
 
 The trial works with a copy of the contracts in which a day lasts 40 seconds and the example proofs count. So it also tries a reward, a
 vote of 14 days and its end. [The script](../scripts/trial.mjs) has every difference.
@@ -97,14 +97,14 @@ commission only on a mined proof. The tool rounds up, so it can show a little mo
 | `model`, `seal`, `publish`, or `revoke` in the log | $0.0008 each | $0.01 each |
 | `deploy` | $0.30 | $0.51 |
 | `register` | $0.0085 | $0.02 |
-| `settle` | $0.03 | $0.09 |
+| `settle` | $0.03 | $0.22 |
 | `revoke` in the contract | $0.0051 | $0.01 |
 | `inscribe` without an NFT | $0.04 | $0.23 |
 | `inscribe` with an NFT, in a new collection | $1.06 | $2.83 |
 | `inscribe` with an NFT, in a collection that you have | $0.06 | $0.33 |
 | `mine launch` | $1.70 | $4.00 |
-| `mine open`, once for each model | $0.04 | the tool shows it |
-| `mine proof` | $0.03, plus $0.001 commission. $0.05 in all for a model's first proof if you did not open the model | $0.10 |
+| `mine open`, once for each model | $0.05 | $0.22 |
+| `mine proof` | $0.03, plus $0.001 commission. $0.05 in all for a model's first proof if you did not open the model | $0.22 |
 | `mine claim` | under $0.01, and $0.06 more the first time, if your account has to allow the token | the tool shows it |
 
 The run on this page (topic, model, seal, deploy, register, settle) comes to about $0.36, and to $0.74 at most. Have 50 HBAR in the
@@ -176,7 +176,7 @@ ADDRESS=0x…
 ## Part 2: get HBAR for testnet
 
 **1.** Open [Hedera's page about the faucet](https://docs.hedera.com/learn/getting-started/testnet-faucet) and follow the link to
-it. Enter your address. You get 100 HBAR for testnet, once in 24 hours. This also makes your account.
+it. Sign in, and enter your address. You can get 100 HBAR for testnet in 24 hours, or 10 without signing in. This also makes your account.
 
 **2.** See that it arrived:
 
@@ -188,7 +188,7 @@ You should see `100.000000000000000000`. If you see `0.000000000000000000`, wait
 
 The account is not complete until it signs its first transaction
 ([Hedera's explanation](https://docs.hedera.com/learn/core-concepts/accounts/auto-account-creation)). Step 1 below does that.
-Nobody has tried HashProve with a new account yet. If step 1 fails, stop and keep the message.
+In our own trial this worked. If step 1 fails, stop and keep the message.
 
 ## Part 3: the whole run on testnet
 
