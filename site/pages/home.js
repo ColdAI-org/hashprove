@@ -1,5 +1,5 @@
 import { html } from "../html.js";
-import { bars, bytes, codeLines, copyable, halves, lamp, layout, soon, verdict } from "./parts.js";
+import { bars, bytes, codeLines, copyable, halves, lamp, layout, onHashScan, soon, verdict } from "./parts.js";
 
 const short = (hex) => `${hex.slice(0, 8)}…${hex.slice(-6)}`;
 
@@ -511,7 +511,7 @@ const status = (c) => {
   return html`<ul class="status">
     ${line(true, "Checking a proof on this page", () => "works now.")}
     ${line(c.walletconnect, "Sealing a text with HashPack", () => "is open, on Hedera’s main network.", "opens at launch.")}
-    ${line(c.contract, "Our contract on Hedera’s main network:", (at) => html`live at <code>${at}</code>.`, "not there yet. It has run only in tests so far. Succinct’s verifier, which checks the proofs for it, accepted both real examples in read-only trials on Hedera’s mirror nodes, and refused broken ones.")}
+    ${line(c.contract, "Our contract on Hedera’s main network:", (at) => html`live at ${onHashScan("contract", at)}.${c.firstProof && html` ${onHashScan("transaction", c.firstProof, "Its first proof")} is on record there.`}`, "not there yet. It has run only in tests so far. Succinct’s verifier, which checks the proofs for it, accepted both real examples in read-only trials on Hedera’s mirror nodes, and refused broken ones.")}
     ${line(c.npm, "The npm package:", () => "published.", "not published yet. Whatever says “From launch” does not work before that.")}
     ${line(c.github, "The source code:", (at) => html`<a href="${at}">public</a>.`, "not public yet.")}
     ${line(c.security, "An address for security reports:", (at) => html`<a href="${at}">here</a>.`, "none yet.")}

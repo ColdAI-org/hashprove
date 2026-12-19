@@ -29,6 +29,9 @@ export const NOT_ANT = "$ANTS is not affiliated with Anthropic, and it has nothi
 /** The mark on everything that does not work before launch. */
 export const soon = (ready) => !ready && html`<span class="soon">From launch</span>`;
 
+/** Where HashScan, an explorer for Hedera, shows something on the main network. `kind`: contract, token or transaction. */
+export const onHashScan = (kind, id, text = html`<code>${id}</code>`) => html`<a href="https://hashscan.io/mainnet/${kind}/${id}">${text}</a>`;
+
 export const lamp = (on) => html`<span class="lamp${on ? " on" : ""}"></span>`;
 
 export function layout(c, { path, title, description, assets, body, ld = null, robots = null }) {

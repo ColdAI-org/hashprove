@@ -35,6 +35,9 @@ export default {
   // The HashProve contract on Hedera's main network (0x...). It comes by itself, and is null until the contract is there.
   contract: live.contracts?.HashProve?.address ?? null,
 
+  // The first proof that this contract has checked, by its time on Hedera. HashScan has a page for it. null: none yet.
+  firstProof: "1797685979.890440655",
+
   // $ANTS. `contract` (0x...) and `token` (0.0.12345) come by themselves too, after a launch that came to its end, and so do
   // the next three. The other numbers are those of ../contracts/AntsMine.sol, and `npm test` compares the two.
   ants: {

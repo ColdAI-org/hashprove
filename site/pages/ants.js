@@ -1,5 +1,5 @@
 import { html, raw } from "../html.js";
-import { NOT_ANT, copyable, drawn, lamp, layout, more, soon } from "./parts.js";
+import { NOT_ANT, copyable, drawn, lamp, layout, more, onHashScan, soon } from "./parts.js";
 
 export const number = (n, digits = 0) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
@@ -43,7 +43,7 @@ export function ants(c, { assets, logo, help }) {
     ${drawn(html`<svg class="ant" viewBox="0 0 56 60" aria-hidden="true"><use href="#ant" width="56" height="60"/></svg>`)}
     <h1>$ANTS</h1>
     <p class="lead">A reward for people who run AI models and prove their replies in public.</p>
-    <p class="state">${lamp(token)}<span>${token ? html`Live on Hedera’s main network, as <code>${token}</code>.` : "Not live yet. The token does not exist before the launch."}</span></p>
+    <p class="state">${lamp(token)}<span>${token ? html`Live on Hedera’s main network, as ${onHashScan("token", token)}.` : "Not live yet. The token does not exist before the launch."}</span></p>
     <p><strong>$ANTS is a reward, not an investment. Nobody promises that it is worth anything.</strong> You never need it to check a
       proof or to seal a text.</p>
     <p><strong>${NOT_ANT}</strong></p>
@@ -53,7 +53,7 @@ export function ants(c, { assets, logo, help }) {
     <section aria-labelledby="rules">
       <h2 id="rules">The rules</h2>
       <dl class="facts">
-        <div><dt>Where it starts</dt><dd>At zero. Nobody gets any in advance, and that includes the project. Only a contract can make new $ANTS, and only for proofs that pass there. We call it the mine${contract && html`: <code>${contract}</code>`}.</dd></div>
+        <div><dt>Where it starts</dt><dd>At zero. Nobody gets any in advance, and that includes the project. Only a contract can make new $ANTS, and only for proofs that pass there. We call it the mine${contract && html`: ${onHashScan("contract", contract)}`}.</dd></div>
         <div><dt>The maximum</dt><dd>${number(maxSupply)}. What a day does not pay out is never made, so there may always be far fewer.</dd></div>
         <div><dt>The pot of a day</dt><dd>In the first quarter, ${number(first, 2)} $ANTS are on offer each day. A quarter has ${quarterDays} days, and each one has half the pot of the one before.</dd></div>
         <div><dt>Equal shares</dt><dd>All proofs of a day (UTC) earn the same. Up to ${number(fullDay)} proofs, each earns a thousandth of the pot, which is ${number(first / fullDay, 2)} $ANTS in the first quarter. With more proofs, they share the pot equally.</dd></div>

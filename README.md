@@ -136,7 +136,10 @@ No key can change or delete any of these.
 | The votes of $ANTS holders | [`0x85A60E27F44f47D04eD73000b965629990fF7ed0`](https://hashscan.io/mainnet/contract/0x85A60E27F44f47D04eD73000b965629990fF7ed0) |
 | $ANTS, the token | [`0.0.10991266`](https://hashscan.io/mainnet/token/0.0.10991266) |
 
-These two commands compare them with this package, byte by byte:
+The first proof went on record on 2026-12-19. [This transaction](https://hashscan.io/mainnet/transaction/1797685979.890440655) checked
+the example from the top of this page, which is from FlashProve 0.16. There is none from FlashProve 2 yet, because no real batch is public.
+
+These two commands compare the contracts with this package, byte by byte:
 
 ```
 npx hashprove contract --network mainnet
