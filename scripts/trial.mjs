@@ -18,13 +18,13 @@ import { parseArgs, stripVTControlCharacters } from "node:util";
 
 const text = { type: "string" };
 const { values: o } = parseArgs({
-  options: { network: { ...text, default: "testnet" }, account: text, "password-file": text, folder: text, day: { ...text, default: "40" } },
+  options: { network: { ...text, default: "testnet" }, account: text, "password-file": text, "commission-to": text, folder: text, day: { ...text, default: "40" } },
 });
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DIR = o.folder ?? join(ROOT, "trial");
 const STATE = join(DIR, "state.json");
 const KEY = o.account ?? "hashprove-trial";
-const ENOUGH = 60; // HBAR. In 24 hours, the faucet gives 100 to whoever signs in, and 10 to others
+const ENOUGH = 95; // HBAR. It uses about half of them. In 24 hours, the faucet gives 100 to whoever signs in, and 10 to others
 const env = { ...process.env, PATH: `${process.env.PATH}:${join(homedir(), ".foundry/bin")}` };
 
 const print = (line) => {
@@ -156,7 +156,7 @@ const today = new Date().toISOString().slice(0, 10);
 
 // The two dear ones come first, while the account is full.
 await step("deploy HashProve's three contracts", ["deploy"], /SAME CODE: all three match/);
-await step("launch the mine", ["mine", "launch", "--start", today, "--program", small.program, "--program", "hashprove-flashprove2-0.1.0", "--commission-to", me, "--proposer", me], /LAUNCHED/);
+await step("launch the mine", ["mine", "launch", "--start", today, "--program", small.program, "--program", "hashprove-flashprove2-0.1.0", "--commission-to", o["commission-to"] ?? me, "--proposer", me], /LAUNCHED/);
 await step("compare the contracts with the package", ["contract"], /SAME CODE/, { free: true });
 await step("check the mine and its token", ["mine", "status"], /^GENUINE/m, { free: true });
 

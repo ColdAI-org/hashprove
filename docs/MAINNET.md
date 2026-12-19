@@ -19,41 +19,43 @@ node scripts/trial.mjs
 ```
 
 It makes a key for testnet, shows its address, and waits until you have got free HBAR for it at
-[Hedera's faucet](https://portal.hedera.com/faucet). Sign in there first: without an account it gives 10 HBAR a day, and the trial needs 60.
+[Hedera's faucet](https://portal.hedera.com/faucet). Sign in there first: without an account it gives 10 HBAR a day, and the trial needs 95.
 After that, it needs nothing from you for about 20 minutes. At the end you should see `ALL 27 STEPS WORK`. If it stops, run the same
 command again: it goes on where it stopped. If it stops at the same step again, find out why before you go on.
 
 The trial works with a copy of the contracts in which a day lasts 40 seconds and the example proofs count. So it also tries a reward, a
 vote of 14 days and its end. [The script](../scripts/trial.mjs) has every difference.
 
-**2. Make the key for mainnet**, with a long password, and pay 120 HBAR to the address that you see (about $6, and most of it stays in the
-account). The command waits until HBAR arrives. Copy the file that it names to two safe places, and keep the password somewhere else.
+**2. The launch.** Read [Part 5](#part-5-the-ants-contract-last-of-all) first, because nobody can change the terms afterwards. Put in your
+first day, and the account that gets the commissions:
 
 ```
-node src/cli.js account hashprove-project --network mainnet
+node scripts/launch.mjs --start 2027-02-01 --commission-to 0.0.WALLET
 ```
 
-**3. Deploy HashProve's three contracts.** Type `mainnet` when it asks. The last lines must say `SAME CODE`.
+It does these things, one after the other:
 
-```
-node src/cli.js deploy --network mainnet --account hashprove-project
-```
+- It makes a key called `hashprove-project`, with a long password that you choose. Copy the file that it names to two safe places, and
+  keep the password somewhere else. The account of this key can also propose and drop checking programs. To name another account for
+  that, add `--proposer 0.0.…`.
+- It waits until you have sent HBAR to that account. 120 HBAR are enough (about $6, and most of it stays there).
+- It deploys HashProve's three contracts, and launches the $ANTS contract with both versions of FlashProve. Before each of the two, it
+  shows the price, and asks for your password and for the word `mainnet`.
+- It compares everything on Hedera with this package. You should see `SAME CODE`, then `GENUINE`, and at the end `LIVE on mainnet`.
 
-**4. Launch the $ANTS contract.** Read [Part 5](#part-5-the-ants-contract-last-of-all) first, because nobody can change the terms
-afterwards. Put in your first day, the account that gets the commissions, and the account that can propose and drop checking programs:
+If it stops, run the same command again. It goes on where it stopped.
 
-```
-node src/cli.js mine launch --start 2027-02-01 --program trustless-ai-1.1.1 --program hashprove-flashprove2-0.1.0 --commission-to 0.0.WALLET --proposer 0.0.PROJECT --network mainnet --account hashprove-project
-```
+**3. Allow the token** in the wallet of the account that gets the commissions. The launch shows its number at the end. Until you do, the
+0.01% of the ANTS for this account waits in the mine.
 
-**5. Check both**, best on another computer too. The last lines must say `SAME CODE` and `GENUINE`:
+**4. Check it on another computer too.** The last lines must say `SAME CODE` and `GENUINE`:
 
 ```
 node src/cli.js contract --network mainnet
 node src/cli.js mine status --network mainnet
 ```
 
-**6. Publish.** Both commands have written the addresses into `deployments/mainnet.json`. The npm package and the website take them from there.
+**5. Publish.** The launch has written the addresses into `deployments/mainnet.json`. The npm package and the website take them from there.
 So publish the package now (`npm login`, then `npm publish`), then the code, and then [the website](../site/README.md).
 
 The rest of this page does the same one step at a time, with what you should see. It also has the steps of a provider.
@@ -104,7 +106,7 @@ commission only on a mined proof. The tool rounds up, so it can show a little mo
 | `inscribe` with an NFT, in a collection that you have | $0.06 | $0.33 |
 | `mine launch` | $1.70 | $4.00 |
 | `mine open`, once for each model | $0.05 | $0.22 |
-| `mine proof` | $0.03, plus $0.001 commission. $0.05 in all for a model's first proof if you did not open the model | $0.22 |
+| `mine proof` | $0.03, plus $0.001 for the project. $0.05 in all for a model's first proof if you did not open the model | $0.22 |
 | `mine claim` | under $0.01, and $0.06 more the first time, if your account has to allow the token | the tool shows it |
 
 The run on this page (topic, model, seal, deploy, register, settle) comes to about $0.36, and to $0.74 at most. Have 50 HBAR in the
@@ -441,7 +443,8 @@ If the last program on its list turns out broken, it pays for false proofs until
   rules first.
 - **The account that gets the commissions.** It must exist and hold a little HBAR: the mine refuses an empty one. Send it 1 HBAR and
   a part of that back. This shows that you have its key. Use one whose key you will still have in ten years, such as one on a
-  hardware wallet. If you lose the key, the commissions are lost too.
+  hardware wallet. If you lose the key, the commissions are lost too. The account also gets 0.01% of all ANTS that proofs earn. For
+  these, it has to allow the token in its wallet, once the token exists. Until then, they wait in the mine.
 - **The account that proposes programs and drops broken ones.** The contract remembers the account, and not its key. So you can start
   with your own account, and later give that account a new key on Hedera, for example one that needs several people. This tool signs with
   one key only. So after that, send `propose` and `drop` from a wallet, to the contract that `mine status` shows as the votes. With
@@ -524,7 +527,7 @@ node src/cli.js mine close --network $NET --account $ACCOUNT
 node src/cli.js mine unlock --network $NET --account $ACCOUNT
 ```
 
-**6.** Once the commissions have passed 5 HBAR, anybody can send the rest to the account that you chose:
+**6.** Anybody can send the commissions to the account that you chose: the HBAR beyond the first 5, and its part of the ANTS.
 
 ```
 node src/cli.js mine collect --network $NET --account $ACCOUNT
@@ -628,7 +631,7 @@ Topics and contracts have an expiry date ([known limits](../SECURITY.md#known-li
   register the same values again.
 - **A contract.** No key can change it, stop it or delete it.
 - **A registration and a settled proof.**
-- **The terms of the mine:** the first day, the pots, the commission, the account that gets it, the account that proposes, and the
+- **The terms of the mine:** the first day, the pots, the commissions, the account that gets them, the account that proposes, and the
   token's name and maximum. Only the list of programs can change.
 - **A mined proof, and a vote.**
 - **A certificate**, with the prompt and the reply if you added them.
