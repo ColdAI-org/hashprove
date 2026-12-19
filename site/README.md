@@ -154,7 +154,7 @@ Without this, people who type `www.` in front find nothing. In the domain `hashp
 | `client/seal.js` | The page `/seal`. `sealing.js` has the steps of a seal, `ledger.js` looks things up on Hedera, `transaction.js` writes what HashPack signs, `hashpack.js` finds HashPack, and `wallet.js` is WalletConnect. A browser loads `wallet.js` only when somebody connects |
 | `checker/` | The check itself, see above. A browser loads it only when somebody is about to use it |
 | `bars.js`, `regions.js` | How a hash looks as 32 bars, and what each byte of a proof is for |
-| `film/` | The captions and the first picture of the film. The film itself, `hashprove-film.mp4` (21 MB), is not in the repository. Without it, the build leaves out `/film` and says so: do not put that build online, because people have the link |
+| `film/` | The captions and the first picture of the film. The film itself, `hashprove-film.mp4` (21 MB), is not in the repository. If you do not have it, save it from [hashprove.dev/film](https://hashprove.dev/film) into this folder before you build. Without it, the build leaves out `/film` and says so: do not put that build online, because people have the link |
 | `functions/` | The links to MoonPay, see above. Cloudflare runs this, and `dist/` does not contain it |
 | `static/` | Copied as it is: icons, the picture for social networks, and `_headers` with the security policy |
 | `fonts/` | Barlow and Geist Mono, cut down to the characters that the site uses. `make.py` does that. `OFL.txt` is their licence |
