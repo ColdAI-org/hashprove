@@ -63,7 +63,10 @@ test("one command launches everything once both accounts are paid in, and a seco
   }
 
   const was = [await nonce(), state.sent];
-  assert.equal((await launch(WALLET.account)).code, 0);
+  const again = await launch(WALLET.account);
+  assert.equal(again.code, 0, again.out);
+  assert.match(r.out, /local: about \$1\.70 and at most \$4\.00/);
+  assert.doesNotMatch(again.out, /at most \$/, "what sends nothing names no price");
   const other = await launch(h.address);
   assert.equal(other.code, 1);
   assert.match(other.out, /exists already, with other terms[^]*STOPPED: this step did not come to its end[^]*You can run the same command again/);

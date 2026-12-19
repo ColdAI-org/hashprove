@@ -322,8 +322,9 @@ async function mineLaunch(_, o) {
   say("The terms, and nobody can change them afterwards:");
   for (const t of terms) say(`  ${t}`);
   const files = (made.done.files ??= {});
+  const there = made.at("AntsMine") && files.description; // then this only checks, so there is no price to agree to
 
-  return onChain(o, () => LAUNCH, async (chain) => {
+  return onChain(o, there ? null : () => LAUNCH, async (chain) => {
     const base = addressOf(net, "HashProve", o.hashprove, "--hashprove 0x…");
     await verifyDeployment(chain, base);
     if (!files.description) {
