@@ -93,6 +93,16 @@ test("headings make an outline", () => {
   }
 });
 
+test("search engines can show every title and description in full, and no two pages have the same", () => {
+  const listed = PAGES.map((name) => [name, read(today, name)]).filter(([, page]) => !page.includes('name="robots"'));
+  assert.equal(listed.length, all(read(today, "sitemap.xml"), /<loc>(.*?)<\/loc>/g).length, "the sitemap has the same pages");
+  for (const [field, most] of [[/<title>(.*?)<\/title>/g, 60], [/name="description" content="(.*?)"/g, 160]]) {
+    const texts = listed.map(([name, page]) => [name, words(all(page, field)[0])]);
+    for (const [name, text] of texts) assert.ok(text.length > 10 && text.length <= most, `${name}: ${text.length} characters, at most ${most}`);
+    assert.equal(new Set(texts.map(([, text]) => text)).size, texts.length);
+  }
+});
+
 test("nothing is left empty or broken", () => {
   for (const dir of [today, later]) {
     for (const name of [...PAGES, "llms.txt", "llms-full.txt", "licences.txt", "sitemap.xml"]) {

@@ -28,6 +28,9 @@ export default {
   // Where people report a flaw in private: a page, or an address such as "mailto:security@example.com". null: there is none yet.
   security: "https://github.com/ColdAI-org/hashprove/security/advisories/new",
 
+  // Google's Search Console looks for this on the home page, to see that the website is ours. It is no secret, and it has to stay. null: none.
+  google: "EYeqv0bd_-LEQZC7-Omu6BxHt9Ss5WYPHBAUavzuI04",
+
   // The number under which WalletConnect knows this website (32 digits and letters, no secret). It carries the messages between
   // /seal and HashPack, and it is free: README.md has the steps. null: not there yet, and /seal says "From launch".
   walletconnect: "41340266da42c3a16db94b8362ce4d19",

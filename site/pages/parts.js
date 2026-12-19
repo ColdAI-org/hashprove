@@ -26,6 +26,9 @@ export const standing = (c) => {
 /** Said on every page, because the two names are so close. */
 export const NOT_ANT = "$ANTS is not affiliated with Anthropic, and it has nothing to do with Anthropic’s stock, $ANT.";
 
+/** The same for descriptions: search engines cut them off after about 160 characters. */
+export const NOT_ANT_SHORT = "Not affiliated with Anthropic, and nothing to do with its stock, $ANT.";
+
 /** The mark on everything that does not work before launch. */
 export const soon = (ready) => !ready && html`<span class="soon">From launch</span>`;
 
@@ -44,6 +47,7 @@ export function layout(c, { path, title, description, assets, body, ld = null, r
 <title>${title}</title>
 <meta name="description" content="${description}">
 ${robots ? html`<meta name="robots" content="${robots}">` : html`<link rel="canonical" href="${url}">`}
+${path === "/" && c.google && html`<meta name="google-site-verification" content="${c.google}">`}
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#222221" media="(prefers-color-scheme: dark)">

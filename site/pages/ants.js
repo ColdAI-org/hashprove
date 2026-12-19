@@ -1,5 +1,5 @@
 import { html, raw } from "../html.js";
-import { NOT_ANT, copyable, drawn, lamp, layout, more, onHashScan, soon } from "./parts.js";
+import { NOT_ANT, NOT_ANT_SHORT, copyable, drawn, lamp, layout, more, onHashScan, soon } from "./parts.js";
 
 export const number = (n, digits = 0) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
@@ -34,8 +34,8 @@ export function ants(c, { assets, logo, help }) {
   const first = potOf(c.ants, 1);
   return layout(c, {
     path: "/ants",
-    title: "$ANTS, the reward token of HashProve",
-    description: `$ANTS is a reward for people who run AI models and prove their replies in public. ${NOT_ANT}`,
+    title: `$ANTS${c.ants.token ? ` (${c.ants.token})` : ""}, the reward token of HashProve`,
+    description: `$ANTS rewards people who run AI models and prove their replies in public. ${NOT_ANT_SHORT}`,
     assets,
     body: html`<svg class="hide" aria-hidden="true">${antIn(logo)}</svg>
 <div class="wide page">

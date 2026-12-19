@@ -12,8 +12,8 @@ const HELP = "https://hashpackapp.zendesk.com/hc/en-us/articles/17625171362321-M
 export const sealing = (c, { assets }) =>
   layout(c, {
     path: "/seal",
-    title: "Seal a text with HashPack: HashProve",
-    description: "Seal any text in your browser, to show later that it existed now. With HashPack, a free wallet for phones and for Chrome.",
+    title: "Seal a text on Hedera as proof of existence: HashProve",
+    description: "Timestamp any text on Hedera from your browser, to show later that it existed now. With HashPack, a free wallet for phones and for Chrome.",
     assets,
     body: [form(c), guide(), questions()],
   });

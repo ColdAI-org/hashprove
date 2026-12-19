@@ -26,25 +26,30 @@ export const isBatch = ({ flashprove }) => !flashprove.startsWith("0.16.");
 
 export function home(c, { example, other, programs, output, assets }) {
   const description =
-    "Check in your browser that an AI reply came from the model it claims, without the prompt, the reply or the model’s weights. " +
-    "Or seal any text from your AI app, to show later that it existed now.";
+    "Check in your browser that an AI reply came from the model it claims. Independent and open source, built on Anthropic’s FlashProve, recorded on Hedera.";
   return layout(c, {
     path: "/",
-    title: "HashProve: check that an AI reply came from the model it claims",
+    title: "HashProve: verifiable AI replies, with proofs on Hedera",
     description,
     assets,
     ld: {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      name: "HashProve",
-      url: c.url,
-      description,
-      applicationCategory: "SecurityApplication",
-      operatingSystem: "Any",
-      browserRequirements: "Needs JavaScript",
-      isAccessibleForFree: true,
-      license: "https://www.apache.org/licenses/LICENSE-2.0",
-      ...(c.github && { sameAs: [c.github] }),
+      "@graph": [
+        // Google takes the name that it shows above a result from here.
+        { "@type": "WebSite", name: "HashProve", alternateName: "hashprove.dev", url: `${c.url}/` },
+        {
+          "@type": "WebApplication",
+          name: "HashProve",
+          url: `${c.url}/`,
+          description,
+          applicationCategory: "SecurityApplication",
+          operatingSystem: "Any",
+          browserRequirements: "Needs JavaScript",
+          isAccessibleForFree: true,
+          license: "https://www.apache.org/licenses/LICENSE-2.0",
+          ...(c.github && { sameAs: [c.github] }),
+        },
+      ],
     },
     body: [hero(example, other), seal(c), own(programs), kinds(), start(c, example, output), limits(), review(c), known(c)],
   });

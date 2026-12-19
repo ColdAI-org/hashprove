@@ -1,6 +1,6 @@
 import { html } from "../html.js";
 import { QUARTERS, antIn, number, potOf, row } from "./ants.js";
-import { NOT_ANT, doing, drawn, lamp, layout, more, soon } from "./parts.js";
+import { NOT_ANT, NOT_ANT_SHORT, doing, drawn, lamp, layout, more, soon } from "./parts.js";
 
 const DAY = 86_400;
 const MOST = 100_000_000; // the smallest units in one of them. The mine stops when the pot of a day is less than a thousand units
@@ -34,8 +34,8 @@ export function miners(c, { assets, logo, programs }) {
   const first = all[0].pot;
   return layout(c, {
     path: "/miners",
-    title: "Miners: the $ANTS mine, live",
-    description: `What the mine of $ANTS pays today, when it halves next, and what its holders vote on. Read from Hedera as you watch. ${NOT_ANT}`,
+    title: "HashProve miners: the $ANTS mine on Hedera, live",
+    description: `What the $ANTS mine pays today, when it halves next, and what its holders vote on. ${NOT_ANT_SHORT}`,
     assets,
     body: html`<svg class="hide" aria-hidden="true">${antIn(logo)}</svg>
 <div class="wide board" id="miners" data-network="${c.network ?? "mainnet"}" data-project="${c.walletconnect ?? ""}"${live && Object.entries(live).map(([name, value]) => html` data-${name}="${value}"`)} data-programs="${JSON.stringify(names)}">

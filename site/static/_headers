@@ -24,3 +24,7 @@
 /miners
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://mainnet.mirrornode.hedera.com https://testnet.mirrornode.hedera.com wss://relay.walletconnect.org; frame-src https://verify.walletconnect.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# The project has a second address at Cloudflare that shows the same pages. Search engines should list only hashprove.dev.
+https://hashprove.pages.dev/*
+  X-Robots-Tag: noindex
