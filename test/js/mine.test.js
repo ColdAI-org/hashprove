@@ -9,6 +9,8 @@ import { decodeFile } from "../../src/inscription.js";
 import { FULL, SMALL, SMALL_111, harness } from "./harness.js";
 
 const POT = 7149441208791n; // 71,494.41208791 ANTS for a day of the first quarter
+const REWARD = POT / 1000n; // what one proof earns on a quiet one
+const CUT = REWARD / 10_000n; // and what the project's wallet gets of it
 const HBAR = 10n ** 8n;
 const account = (n) => ({ account: `0.0.${n}`, evm_address: "0x" + n.toString(16).padStart(40, "0"), deleted: false, receiver_sig_required: false, balance: { balance: 1 } });
 const [WALLET, FRIEND] = [account(2002), account(2003)];
@@ -79,7 +81,7 @@ it("the project launches the mine once, with its picture on Hedera and nothing m
   const terms = [
     "The terms, and nobody can change them afterwards:",
     `  the first day is ${start}`,
-    `  $0.001 for each proof goes to ${WALLET.account}, which is ${getAddress(WALLET.evm_address)}`,
+    `  $0.001 for each proof, and 0.01% of the ANTS that it earns, go to ${WALLET.account}, which is ${getAddress(WALLET.evm_address)}`,
     "  it counts proofs of trustless-ai-1.1.1 (00b7a890fd9e…), with YES",
     "  it counts proofs of trustless-ai-1.1.2 (007d9930dab3…), with YES",
     `  only ${h.address} can propose further versions to $ANTS holders, and drop a broken one`,
@@ -97,7 +99,7 @@ it("the project launches the mine once, with its picture on Hedera and nothing m
   assert.match(out, /token +ANTS 0\.0\.4097, 0 mined of at most 13,011,983/);
   assert.match(out, /counts +proofs of trustless-ai-1\.1\.1 .*, with YES\ncounts +proofs of trustless-ai-1\.1\.2 .*, with YES\n/);
   assert.match(out, new RegExp(`new ones +if ${h.address} proposes them and \\$ANTS holders accept them`));
-  assert.match(out, /commission +0\.02122241 HBAR for each proof/);
+  assert.match(out, new RegExp(`commission +0\\.02122241 HBAR for each proof, and 0\\.01% of the ANTS that it earns, to ${getAddress(WALLET.evm_address)}\n`));
   assert.match(out, new RegExp(`opens +${start} 00:00:00 UTC\n`));
   assert.match(last, /^GENUINE/);
 
@@ -213,11 +215,13 @@ it("a real proof is mined once, for the commission and in public", async () => {
 
 it("the reward can be claimed the next day, and the token is allowed on the way", async () => {
   await days(1);
-  assert.match((await status(h.address)).out, /you +71\.49441208 ANTS to claim, and 0 proofs today/);
+  assert.match((await status(h.address)).out, /you +71\.48726264 ANTS to claim, and 0 proofs today/);
   const { last } = await h.ok(...own("claim"));
-  assert.equal(last, `CLAIMED 71.49441208 ANTS for ${h.address}`);
-  assert.equal(await hts.balanceOf(h.address), POT / 1000n);
-  assert.match((await status()).out, /71\.49441208 mined of at most 13,011,983/);
+  assert.equal(last, `CLAIMED 71.48726264 ANTS for ${h.address}`);
+  assert.equal(await hts.balanceOf(h.address), REWARD - CUT);
+  const { out } = await status();
+  assert.match(out, /71\.48726264 mined of at most 13,011,983/);
+  assert.match(out, /\n +0\.00714944 ANTS wait for hashprove mine collect\n/);
   await h.fails(2, /nothing to claim yet$/, ...own("claim"));
 });
 
@@ -225,21 +229,30 @@ it("claiming for somebody who does not allow the token says what is missing, and
   // One more share for the friend: yesterday's proof, as if it had paid them.
   const key = keccak256(AbiCoder.defaultAbiCoder().encode(["address", "uint256"], [FRIEND.evm_address, 2]));
   await rpc("anvil_setStorageAt", [mine, key, "0x" + (1n << 32n).toString(16).padStart(64, "0")]);
-  const ready = /you +71\.49441208 ANTS to claim/;
+  const ready = /you +71\.48726264 ANTS to claim/;
   assert.match((await status(FRIEND.account)).out, ready);
   await h.fails(2, /must allow the token 0\.0\.4097 first/, ...own("claim", "--payout", FRIEND.account));
   assert.match((await status(FRIEND.account)).out, ready);
 });
 
 it("the commissions go to the project's wallet when somebody asks for it, all but 5 HBAR", async () => {
-  await h.fails(2, /the first 5 HBAR of the commissions stay in the mine/, ...own("collect"));
+  const wallet = getAddress(WALLET.evm_address);
+  const before = await nonce();
+  const missing = `${wallet} must allow the token 0.0.4097 first. Until then, its 0.00714944 ANTS wait in the mine`;
+  await h.fails(2, new RegExp(missing), ...own("collect"));
+  assert.equal(await nonce(), before, "a refusal costs nothing");
   await rpc("anvil_setBalance", [mine, toQuantity(7n * HBAR)]);
-  assert.match((await status()).out, /commission .* 2\.0 HBAR wait for hashprove mine collect/);
-  const before = await balance(WALLET.evm_address);
-  const { last } = await h.ok(...own("collect"));
-  assert.equal(last, `COLLECTED 2.0 HBAR for ${getAddress(WALLET.evm_address)}`);
-  assert.equal((await balance(WALLET.evm_address)) - before, 2n * HBAR);
+  assert.match((await status()).out, /\n +2\.0 HBAR and 0\.00714944 ANTS wait for hashprove mine collect\n/);
+  const held = await balance(wallet);
+  const { stdout } = await h.ok(...own("collect"));
+  assert.ok(stdout.endsWith(`COLLECTED 2.0 HBAR for ${wallet}\n${missing}\n`), stdout);
+  assert.equal((await balance(wallet)) - held, 2n * HBAR);
   assert.equal(await balance(mine), 5n * HBAR);
+
+  await hts.associate(wallet);
+  assert.equal((await h.ok(...own("collect"))).last, `COLLECTED 0.00714944 ANTS for ${wallet}`);
+  assert.equal(await hts.balanceOf(wallet), CUT);
+  await h.fails(2, /nothing to collect yet: the first 5 HBAR of the commissions stay in the mine/, ...own("collect"));
 });
 
 it("a new version counts when the project proposes it and the holders accept it, a quarter later", async () => {
@@ -254,15 +267,15 @@ it("a new version counts when the project proposes it and the holders accept it,
   await h.fails(2, /the last vote is not closed yet/, ...propose());
 
   for (const bad of [["maybe", "1"], ["yes"], ["yes", "1e3"], ["no", "1.123456789"]]) await h.fails(2, /say yes or no, and how many ANTS/, ...own("vote", ...bad));
-  await h.fails(2, /has 71\.49441208 ANTS to vote with/, ...own("vote", "yes", "72"));
+  await h.fails(2, /has 71\.48726264 ANTS to vote with/, ...own("vote", "yes", "72"));
   await h.fails(2, /has 0 ANTS to vote with/, "mine", "vote", "no", "all", ...h.sign("stranger.json"));
   const voted = await h.ok(...own("vote", "no", "1.5"));
   assert.match(voted.out, new RegExp(`About it: ${about}`));
   await h.ok(...own("vote", "yes", "all"));
   assert.equal(await hts.balanceOf(h.address), 0n);
   const { out } = await status(h.address);
-  assert.match(out, /vote +count proofs of trustless-ai-1\.1\.0 \(00c708552845…\), with YES\?\n +yes until 20.*, no until 20.*\n +69\.99441208 ANTS say yes, 1\.5 say no\. About it: https:\/\/example\.org\/audit/);
-  assert.match(out, /71\.49441208 ANTS locked in votes/);
+  assert.match(out, /vote +count proofs of trustless-ai-1\.1\.0 \(00c708552845…\), with YES\?\n +yes until 20.*, no until 20.*\n +69\.98726264 ANTS say yes, 1\.5 say no\. About it: https:\/\/example\.org\/audit/);
+  assert.match(out, /71\.48726264 ANTS locked in votes/);
   await h.fails(2, /the vote runs until/, ...own("close"));
   await h.fails(2, /nothing to unlock before 20/, ...own("unlock"));
 
@@ -272,11 +285,11 @@ it("a new version counts when the project proposes it and the holders accept it,
   await h.fails(2, /no vote is running/, ...own("vote", "no", "1"));
   assert.match((await status()).out, /\n +over, waits for hashprove mine close/);
   const closed = await h.ok("mine", "close", ...h.sign("stranger.json"));
-  assert.match(closed.out, /ACCEPTED: 69\.99441208 ANTS said yes, 1\.5 said no/);
+  assert.match(closed.out, /ACCEPTED: 69\.98726264 ANTS said yes, 1\.5 said no/);
   assert.match(closed.last, /^Proofs of trustless-ai-1\.1\.0 .* count from 20/);
   await h.fails(2, /no vote waits to be counted/, ...own("close"));
-  assert.equal((await h.ok("mine", "unlock", h.address, ...h.sign("stranger.json"))).last, `UNLOCKED 71.49441208 ANTS for ${h.address}`);
-  assert.equal(await hts.balanceOf(h.address), POT / 1000n);
+  assert.equal((await h.ok("mine", "unlock", h.address, ...h.sign("stranger.json"))).last, `UNLOCKED 71.48726264 ANTS for ${h.address}`);
+  assert.equal(await hts.balanceOf(h.address), REWARD - CUT);
 
   await h.fails(2, /proofs of trustless-ai-1\.1\.0 .* count from 20/, ...own("proof", SMALL.file, "--public"));
   await days(77);

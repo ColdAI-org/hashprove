@@ -230,8 +230,12 @@ test("pages name only commands and options that exist", () => {
 test("$ANTS: the numbers are the contract's, and no page leaves out what it is not", () => {
   const contract = readFileSync(here("../../contracts/AntsMine.sol"), "utf8");
   const constant = (name) => Number(new RegExp(`constant ${name} = ([\\d_]+)`).exec(contract)[1].replaceAll("_", ""));
-  const { maxSupply, quarterDays, fullDay, commission } = config.ants;
-  assert.deepEqual([maxSupply, quarterDays, fullDay, commission * 1e10], ["MAX_SUPPLY", "QUARTER", "FULL_DAY", "COMMISSION"].map(constant));
+  const { maxSupply, quarterDays, fullDay, commission, cut } = config.ants;
+  assert.deepEqual([maxSupply, quarterDays, fullDay, commission * 1e10, 100 / cut], ["MAX_SUPPLY", "QUARTER", "FULL_DAY", "COMMISSION", "CUT"].map(constant));
+  for (const name of ["index.html", "ants.html", "miners.html", "llms-full.txt"]) {
+    const said = words(read(today, name)); // whoever reads about the one hears about the other
+    for (const part of [`$${commission}`, `${cut}% of`]) assert.ok(said.includes(part), `${name}: ${part}`);
+  }
   const pot = (quarter) => Number(((BigInt(maxSupply) * 10n ** 8n) >> BigInt(quarter)) / BigInt(quarterDays)) / 1e8;
   for (const name of ["ants.html", "llms-full.txt"]) {
     const text = words(read(today, name)).split("## $ANTS").at(-1);

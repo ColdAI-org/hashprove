@@ -30,7 +30,7 @@ export const row = (count) => html`<svg class="row-of-ants" viewBox="0 0 ${QUART
 
 /** Every rule here is one of ../../docs/ANTS.md, which says what the two contracts do. */
 export function ants(c, { assets, logo, help }) {
-  const { token, contract, maxSupply, quarterDays, fullDay, commission } = c.ants;
+  const { token, contract, maxSupply, quarterDays, fullDay, commission, cut } = c.ants;
   const first = potOf(c.ants, 1);
   return layout(c, {
     path: "/ants",
@@ -59,8 +59,8 @@ export function ants(c, { assets, logo, help }) {
         <div><dt>Equal shares</dt><dd>All proofs of a day (UTC) earn the same. Up to ${number(fullDay)} proofs, each earns a thousandth of the pot, which is ${number(first / fullDay, 2)} $ANTS in the first quarter. With more proofs, they share the pot equally.</dd></div>
         <div><dt>What counts</dt><dd>A YES from FlashProve 0.16, and a YES or WITHIN LIMITS from FlashProve 2. Each proof counts once, whoever sends it. Sealed texts and private seals earn nothing.</dd></div>
         <div><dt>Who is paid</dt><dd>The account that is named when a model is opened. All proofs of that model pay it. It can change only if the project drops every program that the model was proven with. Then the next proof names it anew, and what you earned before stays yours.</dd></div>
-        <div><dt>What it costs</dt><dd><b>$${commission} for each mined proof, paid in HBAR. That is how the project earns.</b> Opening and claiming cost no commission. Hedera’s fees come on top: about $0.05 to open, $0.03 to mine and less than $0.01 to claim, and $0.06 once if your account has to allow the token first.</dd></div>
-        <div><dt>What nobody can change</dt><dd>The maximum, the pots, the commission, the account that gets it, and the account that can propose new programs. Nobody can stop the mine, and nobody can freeze or take back a token.</dd></div>
+        <div><dt>What it costs</dt><dd><b>$${commission} for each mined proof, paid in HBAR, and ${cut}% of the $ANTS that it earns. That is how the project earns.</b> Opening and claiming cost nothing more. Hedera’s fees come on top: about $0.05 to open, $0.03 to mine and less than $0.01 to claim, and $0.06 once if your account has to allow the token first.</dd></div>
+        <div><dt>What nobody can change</dt><dd>The maximum, the pots, the commissions, the account that gets them, and the account that can propose new programs. Nobody can stop the mine, and nobody can freeze or take back a token.</dd></div>
         <div><dt>What is public</dt><dd>The whole proof, for good. It shows which model you run. With FlashProve 0.16, it also gives away how long the prompt and the reply are.</dd></div>
       </dl>
     </section>

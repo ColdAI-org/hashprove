@@ -27,7 +27,7 @@ const tile = (name, what, value, note) => html`<div data-tile="${name}"><dt>${wh
 /** The mine, live: its numbers, the halving, and the votes. The script reads all of it from Hedera, in the visitor's own browser. */
 export function miners(c, { assets, logo, programs }) {
   const a = c.ants;
-  const { contract, token, maxSupply, quarterDays, fullDay, commission, opensAt } = a;
+  const { contract, token, maxSupply, quarterDays, fullDay, commission, cut, opensAt } = a;
   const live = contract && token && { mine: contract, token, vote: a.vote, "vote-id": a.voteId, opens: opensAt };
   const names = Object.fromEntries(Object.entries(programs).map(([name, { vkey, flashprove }]) => [vkey, [name, flashprove]]));
   const all = quarters(a);
@@ -143,8 +143,8 @@ export function miners(c, { assets, logo, programs }) {
   <section aria-labelledby="to-know">
     <h2 id="to-know">To know</h2>
     <p><strong>$ANTS is a reward, not an investment. Nobody promises that it is worth anything.</strong> ${NOT_ANT}</p>
-    <p><a href="/ants#earn">How to mine</a>, and <a href="/ants#know">what to know before you do</a>. Each mined proof costs $${commission}, paid in
-      HBAR to the project, and Hedera’s fees.</p>
+    <p><a href="/ants#earn">How to mine</a>, and <a href="/ants#know">what to know before you do</a>. For each mined proof,
+      the project gets $${commission}, paid in HBAR, and ${cut}% of the $ANTS that it earns. Hedera’s fees come on top.</p>
     <p class="small">The numbers come from a public mirror node of Hedera, and are a few seconds old. Whoever runs it could show wrong ones.
       <code>npx hashprove mine status --network mainnet</code> checks the mine itself, and every promise of its code.</p>
   </section>

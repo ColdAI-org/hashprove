@@ -20,6 +20,7 @@ const [MINE, VOTE] = [abi("AntsMine"), abi("AntsVote")];
 const ME = "0.0.1001";
 const WALLET = "0.0.2002"; // gets the commissions
 const REWARD = 7149441208n; // 71.49441208 $ANTS, for one proof on a day of the first quarter
+const PAID = 7148726264n; // and what its miner gets: 0.01% less
 const key = PrivateKey.fromStringECDSA(DEV_KEY);
 const start = new Date(Date.now() + DAY * 1000).toISOString().slice(0, 10); // tomorrow
 
@@ -147,11 +148,11 @@ it("its numbers are those of the command line", async () => {
   assert.deepEqual([cli.day, cli.proofs, cli.pot, cli.reward, cli.shares, cli.ready], [0, 1, "7149441208791", String(REWARD), 1, "0"]);
 
   await later(1);
-  assert.deepEqual([(await mine.accountOf(ME)).ready, await mine.proofsOn([0, 1])], [REWARD, [1, 0]]);
+  assert.deepEqual([(await mine.accountOf(ME)).ready, await mine.proofsOn([0, 1])], [PAID, [1, 0]]);
   await own("claim");
   const { minted, day } = await mine.state();
   const { holds, ready } = await mine.accountOf(ME);
-  assert.deepEqual([day, minted, holds, ready], [1, REWARD, REWARD, 0n]);
+  assert.deepEqual([day, minted, holds, ready], [1, PAID, PAID, 0n]);
 });
 
 it("a holder votes with a part of their $ANTS, and then with the rest", async () => {
@@ -172,29 +173,29 @@ it("a holder votes with a part of their $ANTS, and then with the rest", async ()
   assert.deepEqual(notes.map((n) => [n.kind, n.vote, n.yes, n.units]), [["allow", 0, false, "150000000"], ["vote", 0, false, "150000000"]], "the browser can go on from here");
 
   await castVote({ ...page(), ballot: { vote: 0, yes: true, units: null }, said: (b) => (known = b) });
-  assert.equal(known.units, REWARD - 150_000_000n);
+  assert.equal(known.units, PAID - 150_000_000n);
   const [{ yes, no }] = (await mine.state()).votes;
   const me = await mine.accountOf(ME, [0]);
-  assert.deepEqual([yes, no, me.holds, me.locked], [REWARD - 150_000_000n, 150_000_000n, 0n, [REWARD]]);
-  assert.deepEqual((await said()).votes.map((v) => [v.yes, v.no, v.locked]), [[String(yes), String(no), String(REWARD)]]);
+  assert.deepEqual([yes, no, me.holds, me.locked], [PAID - 150_000_000n, 150_000_000n, 0n, [PAID]]);
+  assert.deepEqual((await said()).votes.map((v) => [v.yes, v.no, v.locked]), [[String(yes), String(no), String(PAID)]]);
 });
 
 it("somebody without $ANTS, or without HBAR, hears so before the wallet opens", async () => {
   await assert.rejects(castVote({ ...page(), ballot: { vote: 0, yes: true, units: null } }), /has no \$ANTS, and one \$ANTS is one vote/);
   await assert.rejects(takeBack({ ...page(), ended: [] }), /has no \$ANTS in a vote that is over/);
   h.net.state.tinybars = 1_000_000;
-  const rich = { ...mine, accountOf: async () => ({ address: h.address, holds: REWARD }) };
-  await assert.rejects(castVote({ ...page(), mine: rich, ballot: { vote: 0, yes: true, units: REWARD + 1n } }), /has fewer \$ANTS than that/);
+  const rich = { ...mine, accountOf: async () => ({ address: h.address, holds: PAID }) };
+  await assert.rejects(castVote({ ...page(), mine: rich, ballot: { vote: 0, yes: true, units: PAID + 1n } }), /has fewer \$ANTS than that/);
   await assert.rejects(castVote({ ...page(), mine: rich, ballot: { vote: 0, yes: true, units: 1n } }), NotEnough);
   h.net.state.tinybars = 100_00000000;
   assert.deepEqual([wallet.asked.length, notes.length], [0, 0]);
 });
 
 it("the contract's own reason is shown, and nothing is signed for it", async () => {
-  const rich = { ...mine, accountOf: async () => ({ address: h.address, holds: REWARD, locked: [REWARD] }) };
+  const rich = { ...mine, accountOf: async () => ({ address: h.address, holds: PAID, locked: [PAID] }) };
   await assert.rejects(takeBack({ ...page(), mine: rich, ended: [0] }), { message: "This vote is still running." });
   await later(12.5);
-  const allowed = { ...mirror, allows: async () => REWARD };
+  const allowed = { ...mirror, allows: async () => PAID };
   await assert.rejects(castVote({ ...page(), mirror: allowed, mine: rich, ballot: { vote: 0, yes: true, units: 1n } }), { message: "In the last two days of a vote, only no counts." });
   assert.equal(wallet.asked.length, 0);
 });
@@ -203,10 +204,10 @@ it("after the vote, the $ANTS come back, whoever won", async () => {
   await later(2);
   const { votes, now } = await mine.state();
   assert.ok(votes[0].endsAt <= now && !votes[0].closed);
-  assert.equal(await takeBack({ ...page(), ended: [0] }), REWARD);
+  assert.equal(await takeBack({ ...page(), ended: [0] }), PAID);
   assert.deepEqual(told, ["unlock", "unlock, shown"]);
   const me = await mine.accountOf(ME, [0]);
-  assert.deepEqual([me.holds, me.locked], [REWARD, [0n]]);
+  assert.deepEqual([me.holds, me.locked], [PAID, [0n]]);
 
   await own("close");
   const after = await mine.state();
@@ -232,7 +233,7 @@ it("what is declined changes nothing, and a page that comes back finds what was 
 });
 
 it("a transaction that the chain refuses is no vote", async () => {
-  const blind = { ...mirror, allows: async () => REWARD, call: async () => "0x" }; // says that all is well
+  const blind = { ...mirror, allows: async () => PAID, call: async () => "0x" }; // says that all is well
   await assert.rejects(castVote({ ...page(), mirror: blind, ballot: { vote: 7, yes: true, units: 5n } }), /Hedera did not take it: CONTRACT_REVERT_EXECUTED/);
 });
 

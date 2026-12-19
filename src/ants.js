@@ -101,6 +101,7 @@ export async function mineState(chain, at, account) {
     now,
     commission,
     waiting: tinybars > RESERVE ? tinybars - RESERVE : 0n, // commissions that anybody can send to the wallet
+    cut: 0n, // and ANTS that are the wallet's
     versions: versions.map((v) => ({ program: v.program.slice(2), verdicts: Number(v.verdicts), from: Number(v.from) })),
     votes: votes.map((v, id) => {
       const { closed, passed, yes, no, about } = v;
@@ -116,14 +117,16 @@ export async function mineState(chain, at, account) {
   }
   if (!state.open) return state;
   const day = BigInt(Math.floor((now - at.opensAt) / DAY));
-  const [pot, reward, proofs, earned] = await Promise.all([
+  const [pot, reward, proofs, wallet, earned] = await Promise.all([
     mine.pot(day),
     mine.reward(day),
     mine.proofsOn(day),
+    mine.earned(at.wallet),
     account && mine.earned(account),
   ]);
   const ends = at.opensAt + (Number(day) + 1) * DAY;
-  return { ...state, day: Number(day), ends, pot, reward, proofs: Number(proofs), ...(account && { ready: earned.ready, shares: Number(earned.shares) }) };
+  const today = { day: Number(day), ends, pot, reward, proofs: Number(proofs), cut: wallet.ready };
+  return { ...state, ...today, ...(account && { ready: earned.ready, shares: Number(earned.shares) }) };
 }
 
 /**

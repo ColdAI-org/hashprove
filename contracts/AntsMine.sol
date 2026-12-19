@@ -25,8 +25,9 @@ import {IHederaTokenService} from "./IHederaTokenService.sol";
 ///         the model with are taken off the list, the next proof decides again. So nobody keeps what they took with
 ///         false proofs of a broken version. For FlashProve 2, a model is its weights and the plan they run with.
 ///
-///         WHAT IT COSTS. A tenth of a US cent for each mined proof, in HBAR. It goes to the project's `wallet`,
-///         and nobody can raise it or send it elsewhere. Claiming costs only the network's own fees.
+///         WHAT IT COSTS. A tenth of a US cent for each mined proof, in HBAR, and 0.01% of the $ANTS that it earns.
+///         Both go to the project's `wallet`, and nobody can raise them or send them elsewhere. Claiming costs only
+///         the network's own fees.
 ///
 ///         WHAT THIS CONTRACT CANNOT KNOW. Whether somebody needed the reply, or how large the model is. A proof
 ///         about a useless prompt earns the same as any other, and costs the same hours of computing.
@@ -37,7 +38,7 @@ contract AntsMine {
     struct Miner {
         uint32 day; // the last day with a proof
         uint32 shares; // proofs on that day, not yet turned into tokens
-        uint64 owed; // from the days before
+        uint64 owed; // from the days before, and for the `wallet` its part of what others claim
     }
 
     event Opened(bytes32 indexed commitmentId, address indexed payout, AntHill hill);
@@ -48,7 +49,8 @@ contract AntsMine {
         bytes32 program,
         bytes32 inputHash
     );
-    event Claimed(address indexed payout, uint256 amount);
+    /// @param cut What the `wallet` is credited with, besides.
+    event Claimed(address indexed payout, uint256 amount, uint256 cut);
     event CommissionPaid(uint256 tinybars);
 
     error BadSetup();
@@ -76,6 +78,8 @@ contract AntsMine {
     uint256 public constant QUARTER = 91;
     /// @notice So many proofs earn a whole pot. Fewer leave a part of it unminted.
     uint256 public constant FULL_DAY = 1_000;
+    /// @notice One in so many of the $ANTS that proofs earn goes to the `wallet`: 0.01%.
+    uint256 public constant CUT = 10_000;
 
     uint256 private constant MAINNET = 295;
     /// @dev The commitments of FlashProve 0.16.0's two public examples. Everybody has their proofs. FlashProve 2 has
@@ -96,7 +100,7 @@ contract AntsMine {
     HashProve public immutable hashProve;
     /// @notice When the first day starts.
     uint256 public immutable opensAt;
-    /// @notice Where the commission goes.
+    /// @notice Where the commission and the cut go.
     address public immutable wallet;
     address public immutable token;
     /// @notice Which checking programs count, and the votes about new ones.
@@ -214,14 +218,17 @@ contract AntsMine {
         hill.pay(payout, program);
     }
 
-    /// @notice Mints what an address has earned on finished days, and sends it there. Anybody may call it.
-    /// @dev Fails, and changes nothing, while the address is not associated with the token.
+    /// @notice Mints what an address has earned on finished days, less the cut, and sends it there. Anybody may call
+    ///         it. The `wallet` is credited with the cut, and gets it by a claim of its own.
+    /// @dev Fails, and changes nothing, while the address is not associated with the token. For the wallet, this is no
+    ///      more than a number in the books, so nothing about it may stop anybody else.
     function claim(address payout) external {
         Miner storage m = _closeDay(payout, today());
-        uint256 amount = m.owed;
+        (uint256 amount, uint256 cut) = _split(payout, m.owed);
         if (amount == 0) revert NothingToClaim();
         m.owed = 0;
-        emit Claimed(payout, amount);
+        _miners[wallet].owed += uint64(cut);
+        emit Claimed(payout, amount, cut);
         vote.settle(); // a vote that is over gets counted before there are more tokens
         (int64 code,,) = HTS.mintToken(token, int64(uint64(amount)), new bytes[](0));
         _done(code);
@@ -258,6 +265,12 @@ contract AntsMine {
         if (!known || abi.decode(code, (int64)) != SUCCESS) revert BadPayout();
     }
 
+    /// @dev What an address gets of what it is owed, and what the `wallet` gets. The wallet takes nothing from itself.
+    function _split(address payout, uint256 owed) private view returns (uint256 amount, uint256 cut) {
+        cut = payout == wallet ? 0 : owed / CUT;
+        amount = owed - cut;
+    }
+
     /// @dev Turns the shares of an earlier day into tokens owed. That day is over, so its count is final.
     function _closeDay(address payout, uint256 day) private returns (Miner storage m) {
         m = _miners[payout];
@@ -290,18 +303,20 @@ contract AntsMine {
         return (MAX_SUPPLY >> (day / QUARTER + 1)) / QUARTER;
     }
 
-    /// @notice What each proof of a day earns. It can still fall while the day runs.
+    /// @notice What each proof of a day earns, before the cut. It can still fall while the day runs.
     function reward(uint256 day) public view returns (uint256) {
         uint256 proofs = proofsOn[day];
         return pot(day) / (proofs > FULL_DAY ? proofs : FULL_DAY);
     }
 
-    /// @return ready What a claim pays now.
+    /// @return ready What a claim pays now, after the cut.
     /// @return shares The address's proofs on the day that is still running.
     function earned(address payout) external view returns (uint256 ready, uint256 shares) {
         Miner memory m = _miners[payout];
-        if (m.day == today()) return (m.owed, m.shares);
-        return (m.owed + m.shares * reward(m.day), 0);
+        uint256 owed = m.owed;
+        if (m.day == today()) shares = m.shares;
+        else owed += m.shares * reward(m.day);
+        (ready,) = _split(payout, owed);
     }
 
     /// @notice Whom a model's proofs pay, or 0 if the next proof decides it.

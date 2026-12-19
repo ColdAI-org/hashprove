@@ -72,7 +72,9 @@ async function mineStatus([who], o) {
     row("token", `ANTS ${at.token}, ${ants(at.minted)} mined of at most 13,011,983`);
     for (const v of s.versions) row("counts", `proofs of ${version(v)}${v.from > s.now ? `, from ${date(v.from)}` : ""}`);
     row("new ones", at.proposer === ZeroAddress ? "never" : `if ${at.proposer} proposes them and $ANTS holders accept them`);
-    row("commission", `${hbar(s.commission)} for each proof, to ${at.wallet}${s.waiting ? `. ${hbar(s.waiting)} wait for hashprove mine collect` : ""}`);
+    row("commission", `${hbar(s.commission)} for each proof, and 0.01% of the ANTS that it earns, to ${at.wallet}`);
+    const waiting = [s.waiting && hbar(s.waiting), s.cut && `${ants(s.cut)} ANTS`].filter(Boolean);
+    row("", waiting.length && `${waiting.join(" and ")} wait for hashprove mine collect`);
     row("opens", !s.open && date(at.opensAt));
     if (s.open) row(`day ${s.day}`, `${s.proofs} proofs so far, each earns ${ants(s.reward)} ANTS. It ends ${date(s.ends)}`);
     for (const v of s.votes.filter((v) => !v.closed)) {
@@ -147,6 +149,9 @@ const mineProof = ([file], o) =>
     return { transaction: hash, payout };
   });
 
+/** Whether a claim failed because the account does not allow the token. Then nothing was paid, and nothing is lost. */
+const notAllowed = (e) => e.refusal?.name === "TokenService" && Number(e.refusal.args[0]) === 184;
+
 const mineClaim = (_, o) =>
   onMine(o, async ({ chain, net, at, me, mine, price }) => {
     const payout = await payable(net, o.payout ?? me);
@@ -155,8 +160,7 @@ const mineClaim = (_, o) =>
     await price(200_000, 1_500_000);
     const claim = () => send(chain, mine, "claim", [payout]);
     const { events } = await claim().catch(async (e) => {
-      const notAllowed = e.refusal?.name === "TokenService" && Number(e.refusal.args[0]) === 184;
-      if (!notAllowed) throw e;
+      if (!notAllowed(e)) throw e;
       if (payout !== me) stop(`${payout} must allow the token ${at.token} first: claim with its own key, or associate it in its wallet`);
       await send(chain, new Contract(at.tokenAddress, TOKEN, chain.signer), "associate", []);
       return claim();
@@ -262,12 +266,27 @@ const mineDrop = ([what], o) => {
 
 const mineCollect = (_, o) =>
   onMine(o, async ({ chain, at, mine, price }) => {
-    const { waiting } = await mineState(chain, at);
-    if (!waiting) stop("nothing to collect yet: the first 5 HBAR of the commissions stay in the mine");
-    await price(50_000, 150_000);
-    await send(chain, mine, "payCommission", []);
-    say(`COLLECTED ${hbar(waiting)} for ${at.wallet}`);
-    return { wallet: at.wallet, hbar: formatUnits(waiting, 8) };
+    const { waiting, cut } = await mineState(chain, at);
+    if (!waiting && !cut) stop("nothing to collect yet: the first 5 HBAR of the commissions stay in the mine");
+    await price(cut ? 250_000 : 50_000, cut ? 1_650_000 : 150_000);
+    if (waiting) {
+      await send(chain, mine, "payCommission", []);
+      say(`COLLECTED ${hbar(waiting)} for ${at.wallet}`);
+    }
+    const paid = { wallet: at.wallet, hbar: formatUnits(waiting, 8), ants: "0.0" };
+    if (!cut) return paid;
+    try {
+      const { events } = await send(chain, mine, "claim", [at.wallet]);
+      const { amount } = events.find((e) => e?.name === "Claimed").args;
+      say(`COLLECTED ${ants(amount)} ANTS for ${at.wallet}`);
+      return { ...paid, ants: formatUnits(amount, 8) };
+    } catch (e) {
+      if (!notAllowed(e)) throw e;
+      const missing = `${at.wallet} must allow the token ${at.token} first. Until then, its ${ants(cut)} ANTS wait in the mine`;
+      if (!waiting) stop(missing);
+      say(missing);
+      return paid;
+    }
   });
 
 const LAUNCH = [1.7, 4]; // dollars. One of them is Hedera's price for a token. What is sent for it and left comes back.
@@ -296,7 +315,7 @@ async function mineLaunch(_, o) {
   const called = (typed, address) => (isEntityId(typed) ? `${typed}, which is ${address}` : address);
   const terms = [
     `the first day is ${o.start}`,
-    `$0.001 for each proof goes to ${called(o["commission-to"], wallet)}`,
+    `$0.001 for each proof, and 0.01% of the ANTS that it earns, go to ${called(o["commission-to"], wallet)}`,
     ...versions.map((v) => `it counts proofs of ${version(v)}`),
     proposer === ZeroAddress ? "nobody can ever change that list" : `only ${called(who, proposer)} can propose further versions to $ANTS holders, and drop a broken one`,
   ];

@@ -188,7 +188,8 @@ makes the tokens. There is no other way to make them, and nobody gets any in adv
 [hashprove.dev/miners](https://hashprove.dev/miners) shows the mine live, with its halving schedule, and holders vote there.
 
 - At most 13,011,983 ANTS will ever exist. All proofs of a day share that day's pot, and the pot halves every 91 days.
-- A mined proof is public, for good. The project takes a commission of $0.001 for it, in HBAR.
+- A mined proof is public, for good. The project takes a commission of $0.001 for it, in HBAR, and 0.01% of the
+  ANTS that it earns.
 - Open your model with `mine open` before anybody else sees a proof of it. Otherwise somebody else could decide whom it pays.
 - A new version of FlashProve counts only when the project proposes it and $ANTS holders accept it in a vote.
 

@@ -412,7 +412,8 @@ contract AntsVoteTest {
         mine.mine{value: due}("model", OLD, "j", "o", yesFor("j"), ANN);
         vm.warp(NOW + 1 days);
         mine.claim(ANN);
-        eq(balance(ANN), 600 + mine.pot(0) / 1_000, "what it earned before stays");
+        uint256 reward = mine.pot(0) / 1_000;
+        eq(balance(ANN), 600 + reward - reward / 10_000, "what it earned before stays");
         vm.prank(TEAM);
         vm.expectRevert(AntsVote.NotListed.selector);
         vote.drop(OLD);

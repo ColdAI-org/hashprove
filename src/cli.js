@@ -72,7 +72,7 @@ Smart contracts (signs with a key):
 $ANTS, the reward for proofs that you make public (status is free, the rest signs with a key):
   mine status [account]                            check the mine, its token and its votes, and what an account has earned
   mine open   <bundle> --public [--payout ACCOUNT]   decide whom your model's proofs pay, before you show one to anybody
-  mine proof  <bundle> --public [--payout ACCOUNT]   earn a share of today's pot. Commission: $0.001
+  mine proof  <bundle> --public [--payout ACCOUNT]   earn a share of today's pot. Commission: $0.001, and 0.01% of the ANTS
   mine claim  [--payout ACCOUNT]                   collect what was earned before today
   mine vote   yes|no AMOUNT                        vote on a new version of FlashProve. Your ANTS stay locked until the end
   mine close                                       count the votes when the time is up

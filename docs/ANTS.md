@@ -57,10 +57,11 @@ Steps 1 and 2 make the whole bundle public, for good. Read
 | What | Commission for the project | Hedera's fee, about |
 |---|---|---|
 | open a model | none | $0.05 |
-| mine a proof | $0.001 | $0.03 |
+| mine a proof | $0.001, and 0.01% of the ANTS that it earns | $0.03 |
 | claim | none | less than $0.01, plus $0.06 once if your account has to allow the token first. The tool does that for you |
 
-You pay in HBAR. Without step 1, a model's first mined proof also opens it, for about $0.05 in all.
+You pay the dollars in HBAR. The 0.01% comes off when you claim. Without step 1, a model's first mined proof also opens it, for about
+$0.05 in all.
 
 ## How much a proof earns
 
@@ -77,6 +78,9 @@ A quarter has 91 days. Each day of it has the same pot, and the pot halves every
 All proofs of a day earn the same. Up to 1,000 proofs, each earns a thousandth of the pot: 71.49 ANTS in the first quarter. With
 more than 1,000, they share the pot equally. What a day does not pay out is never made. So there may never be 13 million. After
 about eight years nothing is left to share, and the mine takes no more proofs.
+
+One in 10,000 of what a proof earns goes to the project's account, and all the rest to the miner. So the project gets ANTS only when
+somebody mines, and never more than 1,301 in all.
 
 ## New versions need a vote
 
@@ -104,7 +108,8 @@ program can come back only by a new vote. What its proofs have earned stays.
 
 ## What nobody can change
 
-The maximum, the pots, the commission, the account that gets it, and the account that can propose. No vote can change them either.
+The maximum, the pots, the commissions, the account that gets them, and the account that can propose. No vote can change them
+either.
 Nobody can stop the mine.
 
 ## What you should know before you mine

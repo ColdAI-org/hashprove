@@ -163,7 +163,15 @@ async function addTokenService(chain, state) {
       ...state.lie.token,
     };
   };
-  return { token: slot(TOKEN), balanceOf: async (who) => (await ask("balanceOf", slot(TOKEN), who))[0] };
+  return {
+    token: slot(TOKEN),
+    balanceOf: async (who) => (await ask("balanceOf", slot(TOKEN), who))[0],
+    /** The account allows the token, without a command of ours. */
+    async associate(who) {
+      const { result } = await chain.rpc("eth_accounts");
+      await chain.rpc("eth_sendTransaction", [{ from: result.at(-1), to: slot(0x167), data: abi.encodeFunctionData("associate", [slot(TOKEN), who]) }]);
+    },
+  };
 }
 
 /**

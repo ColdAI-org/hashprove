@@ -9,6 +9,7 @@ import {FlashProveZKVerifier} from "../contracts/vendor/flashprove-onchain/zk/Fl
 import {YesVerifier} from "./HashProve.t.sol";
 
 interface Vm {
+    function expectEmit(bool, bool, bool, bool, address) external;
     function readFileBinary(string calldata) external view returns (bytes memory);
     function readFile(string calldata) external view returns (string memory);
     function parseJsonBytes32(string calldata, string calldata) external pure returns (bytes32);
@@ -312,6 +313,11 @@ contract AntsMineTest {
         return HTS.balanceOf(ants, who);
     }
 
+    /// What is left for a miner.
+    function net(uint256 gross) private pure returns (uint256) {
+        return gross - gross / 10_000;
+    }
+
     function eq(uint256 a, uint256 b, string memory what) private pure {
         require(a == b, what);
     }
@@ -396,12 +402,12 @@ contract AntsMineTest {
         mine.claim(ANN);
         vm.warp(OPEN + 1 days);
         (ready, shares) = mine.earned(ANN);
-        eq(ready, 7_149_441_208, "71.49 ANTS");
+        eq(ready, 7_148_726_264, "71.49 ANTS, less 0.01%");
         eq(shares, 0, "no share left open");
         vm.prank(EVE);
         mine.claim(ANN);
-        eq(balance(ANN), 7_149_441_208, "paid to Ann, whoever asks");
-        eq(HTS.supplyOf(ants), 7_149_441_208, "and nothing else is minted");
+        eq(balance(ANN), 7_148_726_264, "paid to Ann, whoever asks");
+        eq(HTS.supplyOf(ants), 7_148_726_264, "and nothing else is minted");
         vm.expectRevert(AntsMine.NothingToClaim.selector);
         mine.claim(ANN);
     }
@@ -424,9 +430,11 @@ contract AntsMineTest {
         mine.claim(BOB);
         mine.claim(EVE);
         uint256 each = mine.pot(3) / 1_250;
-        eq(balance(ANN), each * 1_000, "Ann");
-        eq(balance(BOB), each * 200, "Bob");
-        eq(balance(EVE), each * 50, "Eve");
+        eq(balance(ANN), net(each * 1_000), "Ann");
+        eq(balance(BOB), net(each * 200), "Bob");
+        eq(balance(EVE), net(each * 50), "Eve");
+        HTS.associate(ants, WALLET);
+        mine.claim(WALLET);
         require(
             HTS.supplyOf(ants) <= mine.pot(3) && HTS.supplyOf(ants) + 1_250 > mine.pot(3), "the whole pot"
         );
@@ -441,14 +449,11 @@ contract AntsMineTest {
         day(400);
         prove(MODEL);
         mine.claim(ANN);
-        eq(balance(ANN), 2 * (mine.pot(90) / 1_000) + mine.pot(91) / 1_000, "day 400 is still open");
+        uint256 first = net(2 * (mine.pot(90) / 1_000) + mine.pot(91) / 1_000);
+        eq(balance(ANN), first, "day 400 is still open");
         day(401);
         mine.claim(ANN);
-        eq(
-            balance(ANN),
-            2 * (mine.pot(90) / 1_000) + mine.pot(91) / 1_000 + mine.pot(400) / 1_000,
-            "and paid when it is over"
-        );
+        eq(balance(ANN), first + net(mine.pot(400) / 1_000), "and paid when it is over");
     }
 
     /// Random days, miners and claims, against a second way of counting: all proofs in a list.
@@ -474,13 +479,67 @@ contract AntsMineTest {
             owedTo[log[i][1]] += mine.pot(log[i][0]) / 1_000;
         }
         (uint256 ready,) = mine.earned(ANN);
-        eq(balance(ANN) + ready, owedTo[0], "earned says what a claim will pay");
+        uint256 before = balance(ANN);
         try mine.claim(ANN) {} catch {}
         try mine.claim(BOB) {} catch {}
-        eq(balance(ANN), owedTo[0], "Ann");
-        eq(balance(BOB), owedTo[1], "Bob");
+        eq(balance(ANN), before + ready, "earned says what a claim will pay");
+        HTS.associate(ants, WALLET);
+        (ready,) = mine.earned(WALLET);
+        eq(ready, owedTo[0] + owedTo[1] - balance(ANN) - balance(BOB), "the wallet gets the rest");
+        // Each claim rounds in favour of the miner.
+        require(balance(ANN) >= net(owedTo[0]) && balance(ANN) < net(owedTo[0]) + 61, "Ann");
+        require(balance(BOB) >= net(owedTo[1]) && balance(BOB) < net(owedTo[1]) + 61, "Bob");
+        try mine.claim(WALLET) {} catch {}
+        eq(balance(WALLET), ready, "the wallet");
         eq(HTS.supplyOf(ants), owedTo[0] + owedTo[1], "supply");
         eq(balance(address(mine)), 0, "the mine holds nothing");
+    }
+
+    function test_OneInTenThousandGoesToTheWallet() public {
+        day(0);
+        prove(MODEL);
+        day(1);
+        (uint256 ready,) = mine.earned(WALLET);
+        eq(ready, 0, "nothing before a claim");
+        vm.expectEmit(true, true, true, true, address(mine));
+        emit AntsMine.Claimed(ANN, 7_148_726_264, 714_944);
+        mine.claim(ANN); // the wallet cannot receive the token yet, and nobody else notices
+        (ready,) = mine.earned(WALLET);
+        eq(ready, 714_944, "the wallet's part");
+        vm.expectRevert(abi.encodeWithSelector(AntsMine.TokenService.selector, int64(184)));
+        mine.claim(WALLET);
+        eq(HTS.supplyOf(ants), 7_148_726_264, "the failed claim minted nothing");
+
+        prove(MODEL);
+        day(700);
+        mine.claim(ANN);
+        HTS.associate(ants, WALLET);
+        vm.prank(EVE);
+        mine.claim(WALLET);
+        eq(balance(WALLET), 2 * 714_944, "nothing is lost, and anybody may ask for it");
+        eq(balance(ANN) + balance(WALLET), 2 * 7_149_441_208, "out of the reward, and not on top");
+        vm.expectRevert(AntsMine.NothingToClaim.selector);
+        mine.claim(WALLET);
+    }
+
+    function test_TheWalletTakesNothingFromItself() public {
+        HTS.associate(ants, WALLET);
+        day(0);
+        prove(MODEL);
+        mine.mine{value: due}("own", PROGRAM, "a", OUT, good("own", "a"), WALLET);
+        day(1);
+        mine.claim(ANN);
+        mine.mine{value: due}("own", PROGRAM, "b", OUT, good("own", "b"), WALLET);
+        (uint256 ready, uint256 shares) = mine.earned(WALLET);
+        eq(ready, 7_149_441_208 + 714_944, "its own proof in full, and its part of Ann's");
+        eq(shares, 1, "and the proof of today waits");
+        mine.claim(WALLET);
+        eq(balance(WALLET), 7_149_441_208 + 714_944, "paid");
+        day(2);
+        (ready,) = mine.earned(WALLET);
+        eq(ready, 7_149_441_208, "a credit does not disturb the running day");
+        mine.claim(WALLET);
+        eq(balance(WALLET), 2 * 7_149_441_208 + 714_944, "and that is paid too");
     }
 
     function test_WhenThePotsAreTooSmallToShareNobodyPaysForNothing() public {
@@ -489,7 +548,7 @@ contract AntsMineTest {
         day(3_003);
         uint256 before = balance(ANN);
         mine.claim(ANN);
-        eq(balance(ANN) - before, mine.pot(3_002) / 1_000, "the last day pays");
+        eq(balance(ANN) - before, mine.pot(3_002) / 1_000, "the last day pays, and is too small for a cut");
         require(balance(ANN) > before, "something");
         vm.expectRevert(AntsMine.NothingLeft.selector);
         mine.mine{value: due}(MODEL, PROGRAM, "i", OUT, good(MODEL, "i"), ANN);
@@ -710,7 +769,7 @@ contract AntsMineTest {
         day(500);
         HTS.associate(ants, EVE);
         mine.claim(EVE);
-        eq(balance(EVE), mine.pot(0) / 1_000, "paid in full, much later");
+        eq(balance(EVE), net(mine.pot(0) / 1_000), "paid in full, much later");
     }
 
     function test_NothingIsLostWhileTheNetworkIsBusy() public {
@@ -728,8 +787,8 @@ contract AntsMineTest {
         mine.claim(ANN);
         HTS.setBusy(false);
         mine.claim(ANN);
-        eq(balance(ANN), mine.pot(0) / 1_000, "paid in full");
-        eq(balance(address(mine)), mine.pot(0) / 1_000, "with new ants, and not with those that came back");
+        eq(balance(ANN), net(mine.pot(0) / 1_000), "paid in full");
+        eq(balance(address(mine)), net(mine.pot(0) / 1_000), "with new ants, and not with those that came back");
     }
 
     // ------------------------------------------------------------------------------------------- the commission
@@ -792,7 +851,7 @@ contract AntsMineTest {
             other.payCommission{gas: 1_000_000}();
             day(mood + 1);
             other.claim(ANN);
-            eq(HTS.balanceOf(other.token(), ANN), mood * (other.pot(0) / 1_000), "Ann is paid");
+            eq(HTS.balanceOf(other.token(), ANN), mood * net(other.pot(0) / 1_000), "Ann is paid");
             eq(address(other).balance, 6e8 + mood * due, "the commissions wait");
         }
         moody.set(0);

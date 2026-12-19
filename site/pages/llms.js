@@ -152,7 +152,7 @@ const listed = (programs, batch, without) =>
     .join("\n");
 
 export function llmsFull(c, { example, programs, help, json }) {
-  const { maxSupply, quarterDays, fullDay, commission } = c.ants;
+  const { maxSupply, quarterDays, fullDay, commission, cut } = c.ants;
   const number = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
   return plain(`${opening(c)}
 ${CHECKING}
@@ -278,8 +278,8 @@ when the leaf's side is the right one. The result is the root in message \`seque
 
 Checking is free. Whoever writes to Hedera pays its network fees from their own account (in dollars, on mainnet, 2026-12-19): a log $0.02,
 a seal for a text or for a whole batch of proofs $0.0002, a public proof $0.0006, a certificate with an NFT about $0.06 and once $1 for
-its collection, a check by the contract about $0.03. The project takes $${commission} for each proof that you mine for $ANTS, and nothing for
-anything else. One dollar in HBAR is enough for about 5,000 seals, or for about 32 mined proofs. \`hashprove account\` makes a key and says
+its collection, a check by the contract about $0.03. The project takes $${commission} for each proof that you mine for $ANTS and
+${cut}% of what it earns, and nothing for anything else. One dollar in HBAR is enough for about 5,000 seals, or for about 32 mined proofs. \`hashprove account\` makes a key and says
 how to pay HBAR in. ${c.url}/fund is for paying by card. Only people pay there, never agents.
 
 Making a proof takes the model's weights.
@@ -353,12 +353,13 @@ ${NOT_ANT}
       npx hashprove mine proof bundle.bin --public --network mainnet
       npx hashprove mine claim --network mainnet
 
-- Mining costs $${commission} for each proof, in HBAR, for the project. Opening and claiming cost no commission. Hedera's fees come on top.
+- For each mined proof, the project gets $${commission}, in HBAR, and ${cut}% of the $ANTS that it earns. Opening and claiming cost
+  nothing more. Hedera's fees come on top.
 - A new checking program needs a vote. The project proposes it. Holders vote with their $ANTS, yes for 12 days and no for 14, and get
   them back afterwards. The project alone can drop a broken program, but never the last one that counts.
 - ${c.url}/miners shows the mine live: today's pot and proofs, the halving schedule, and the votes. Holders can vote there with
   HashPack. In a terminal, \`npx hashprove mine status\` shows the same.
-- Nobody can change the maximum, the pots, the commission or the account that gets it. Nobody can stop the mine.
+- Nobody can change the maximum, the pots, the commissions or the account that gets them. Nobody can stop the mine.
 - Mining is public. Private seals and sealed texts earn nothing.
 - The mine cannot tell a useful reply from a useless one, or how much work a proof was.
 - ${c.audit ? "" : "Nobody outside the project has audited its contracts. "}All rules: ${c.url}/ants

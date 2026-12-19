@@ -385,8 +385,8 @@ const start = (c, example, output) => html`<section class="start wide" id="start
       <p>You can also show a proof to everybody: as a record in your log ($0.0006), as a certificate that somebody can own
         (about $0.06, and $1 once for a collection), or checked by a contract (about $0.03). With FlashProve 0.16, a public proof gives
         away how long the prompt and the reply are.</p>
-      <p>Proofs that you make public can also earn <a href="/ants">$ANTS, a reward token</a>. Mining one costs $${c.ants.commission} for
-        the project, and Hedera’s network fee.</p>
+      <p>Proofs that you make public can also earn <a href="/ants">$ANTS, a reward token</a>. Of each one
+        that you mine, the project gets $${c.ants.commission} and ${c.ants.cut}% of the $ANTS. Hedera’s network fee comes on top.</p>
     </div>
   </div>
 </section>`;
@@ -439,7 +439,7 @@ const review = (c) => html`<section class="review wide" id="review" aria-labelle
     <h3>What else you may ask</h3>
     <dl class="facts">
       <div><dt>Account</dt><dd>None with us. Checking needs none at all: in this page, on the command line and in the library. Whoever writes to Hedera does that from their own account there.</dd></div>
-      <div><dt>Cost</dt><dd>Checking is free. Writing to Hedera costs its network fees. The project takes $${c.ants.commission} for each proof that you <a href="/ants">mine</a>, and nothing for anything else.</dd></div>
+      <div><dt>Cost</dt><dd>Checking is free. Writing to Hedera costs its network fees. The project takes $${c.ants.commission} for each proof that you <a href="/ants">mine</a> and ${c.ants.cut}% of the $ANTS that it earns, and nothing for anything else.</dd></div>
       <div><dt>Licence</dt><dd>Apache-2.0, open source. ${c.github ? html`<a href="${c.github}">Read the code</a>.` : "The code becomes public at launch."}</dd></div>
       <div><dt>Audit</dt><dd>${c.audit ? html`By ${c.audit.by}. <a href="${c.audit.report}">Read the report</a>.` : html`None by anybody outside the project. Read the <a href="#known-limits">known limits</a>.`}</dd></div>
       <div><dt>Control</dt><dd>The contract that checks proofs has no owner, no upgrade and no pause.</dd></div>

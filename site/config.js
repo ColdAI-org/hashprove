@@ -47,5 +47,6 @@ export default {
     quarterDays: 91,
     fullDay: 1_000, // so many proofs earn the whole pot of a day
     commission: 0.001, // dollars for each mined proof, to the project
+    cut: 0.01, // and percent of the $ANTS that it earns
   },
 };
