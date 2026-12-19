@@ -1,0 +1,35 @@
+spec 3
+model M {
+  numerics = int_transformer
+  constants = file(0x63944cdd1d61fa714ab436bdd1068cd61ce801fdee05fd540490d281f78f6d69)
+  range_check = keygen
+  vocab = 1248
+  d_model = 640
+  context = 8191
+  head = Head(proj = CodedLinear)
+  b1 = Attention(heads = 4, kv_heads = 2, head_dim = 128, first_kv = int(23), pos = RoPE(theta = 5e5, table = nearest), softmax = bit_curve)
+  b2 = MLP(hidden = 512, gated, act = piecewise)
+  b3 = Attention(heads = 4, kv_heads = 2, head_dim = 128, first_kv = int(23), pos = none, q_spectral_bound = none, k_spectral_bound = none, softmax = bit_curve)
+  b4 = MoE(experts = 16, top_k = 1, weight = on_input, gate = bit_curve(out_bits = 10), expert = MLP(hidden = 256, gated, act = piecewise), shared = MLP(hidden = 256, gated, act = piecewise))
+  layers = [[b1, b2], [b3, b4], [b1, b2], [b3, b4]]
+}
+constraints C {
+  start_token = 5
+  probe_0 = Probe(at = private, pool = after_question, min_hits = private, threshold = private)
+  unclear = Question(length = 3, expect = 9)
+  saturated = Saturation
+  pattern_0_prompt = Regex(pattern = private(id = 0, states = 64), on = prompt)
+  pattern_0_output = Regex(pattern = private(id = 0, states = 64), on = reply)
+  pattern_1_prompt = Regex(pattern = private(id = 1, states = 64), on = prompt)
+  pattern_1_output = Regex(pattern = private(id = 1, states = 64), on = reply)
+  piece = Piece
+  score = Scored(unit_bits = 10, clip = 2816, padding = 128, outlier_interval = 1024, end_bound = 512, max_temperature = 320, sum_levels = [0, 4, 8, 16, 32, 64, any], outlier_levels = [0, 1, any])
+  reveal = [probe_0, unclear, saturated, pattern_0_prompt, pattern_0_output, pattern_1_prompt, pattern_1_output, piece, score]
+}
+protocol P {
+  commitment = Commitment(field = prime128_binary128, code = reed_solomon, hash = blake2b, security = 128, proofs = 16000, cards = 2, toy = true)
+  work = 4
+  batching = whole
+  keys = [Key(length = 64, slots = 4)]
+  shown = [batch_count, places, lengths, renewals]
+}

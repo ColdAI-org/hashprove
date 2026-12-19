@@ -1,0 +1,28 @@
+{
+  "name": "hashprove-site",
+  "version": "0.1.0",
+  "description": "The website of HashProve: hashprove.dev",
+  "type": "module",
+  "license": "Apache-2.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node serve.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@walletconnect/sign-client": "2.21.8",
+    "esbuild": "0.28.2",
+    "qr": "0.7.2",
+    "ws": "8.23.4"
+  },
+  "overrides": {
+    "decode-uri-component": "0.5.1",
+    "viem": {
+      "ws": "$ws"
+    }
+  }
+}

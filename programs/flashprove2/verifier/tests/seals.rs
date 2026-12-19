@@ -1,0 +1,29 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// A receipt and an opening of a toy plan.
+fn hex(s: &str) -> Vec<u8> {
+    (0..s.len() / 2).map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap()).collect()
+}
+
+fn root() -> [u8; 32] {
+    hex("619430527ced715b5ae0d6d981852caeedb5d165cfc4cb7a76ad472908e0ce19").try_into().unwrap()
+}
+
+#[test]
+fn receipt() {
+    let file = hex("00000000009cc91eedd0e35d4ff30100e68e1435bf4be093abf1c49aca15a779aec902a4829be0644fdf00d1304f2a11c97f5e1c492434d596de04813937dbc8\
+        331c3b4d2f622cfffec30ad25f4195048b96bfe7d7e4a4c428ca04854dc713a238cdd516d5635aa96271a5f510b95ea9622ee50dc422b7e1e9f78a1497427831\
+        0640dc58024f3c4f1e3fffb951880f8e02865e6e126ae32ca5dd25f72282cf388c043fa8e50000000000000000000000000000000000000000cde12c31c5f688\
+        116e5dff5957f944647a8e30b250912955d665d178b8508a9c15cb0dd2a6adc30f971416c17f57607068ace8f43d0fafca651efb367f485664");
+    let prompt = [0, 2245468530, 4242227805, 2050532346, 2105927012, 3799254288, 2911850343, 476424988, 3285854292, 256, 5, 950, 1007, 912, 852, 458, 168, 651, 859];
+    let output = [1027, 683, 1165, 1058, 166, 1084, 871, 909, 91, 726, 927, 310, 700, 283, 1181, 822, 319, 871, 925, 992, 143, 865, 1206, 1190, 1104, 246, 571, 264, 717, 197, 1203, 1153, 892, 1233, 215, 30, 396, 1030, 1085, 63, 791, 1160, 464, 975, 879, 252, 1129, 1069, 1046, 651, 228, 678];
+    assert_eq!(super::receipt(4, 16, &root(), &prompt, &output, &file), (0, &file[109..125]));
+}
+
+#[test]
+fn opening() {
+    let file = hex("02000000821e79fbf9f4a5d99dacfe620fdf675a16711886d0a80c0f43e324d7ef082f7f29d1be9f7d61041a054891d5ce352181ac4e7d9debf9d49fd8fe9967\
+        b2db35ca7dc9e41cc6cbcbbc92b7da3378949dc1606482f21e579c7befe1eebcc728dc44cf219f7d26385befdb3d724385a92607d22a1c89a61ba33af7f2ebda\
+        b3dcf8f44454ad2f681bb379551e513f4703bc2585948099a5264348d595a977cc0b7f2479dbc403f855e309c9d497c4dde914dc");
+    assert_eq!(super::opening(4, 16, &root(), &file), (2, &file[100..116]));
+}

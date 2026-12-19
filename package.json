@@ -1,0 +1,56 @@
+{
+  "name": "hashprove",
+  "version": "0.1.0",
+  "description": "Seal, check and settle FlashProve inference proofs on Hedera",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://hashprove.dev",
+  "repository": { "type": "git", "url": "git+https://github.com/ColdAI-org/hashprove.git" },
+  "bugs": "https://github.com/ColdAI-org/hashprove/issues",
+  "keywords": ["hedera", "flashprove", "zero-knowledge", "ai", "inference", "proof", "timestamp", "mcp"],
+  "engines": {
+    "node": ">=22.15"
+  },
+  "bin": {
+    "hashprove": "src/cli.js"
+  },
+  "files": [
+    "src",
+    "artifacts",
+    "assets",
+    "contracts",
+    "deployments",
+    "docs",
+    "fixtures",
+    "!fixtures/flashprove2",
+    "vendor",
+    "NOTICE",
+    "PRIVACY.md",
+    "SECURITY.md",
+    "npm-shrinkwrap.json"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./mcp": "./src/mcp.js"
+  },
+  "scripts": {
+    "test": "node --test --test-timeout=900000 test/js/*.test.js",
+    "test:contracts": "forge test"
+  },
+  "dependencies": {
+    "@ethereumjs/common": "10.2.0",
+    "@ethereumjs/evm": "10.2.0",
+    "@ethereumjs/util": "10.2.0",
+    "@hiero-ledger/sdk": "2.91.0",
+    "ethers": "6.17.0"
+  },
+  "overrides": {
+    "ws": "8.23.4",
+    "protobufjs": "8.8.1",
+    "ethers": "$ethers"
+  },
+  "devDependencies": {
+    "@grpc/grpc-js": "1.13.6",
+    "@hiero-ledger/proto": "2.32.1"
+  }
+}

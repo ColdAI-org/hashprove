@@ -1,0 +1,25 @@
+[package]
+name = "fp2-program"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "hashprove-flashprove2"
+path = "src/main.rs"
+test = false
+
+[features]
+# SP1's executor then counts the cycles of each part. The published program is built without it.
+measure = []
+
+[dependencies]
+fp2-format = { path = "../format" }
+fv = { path = "../verifier" }
+
+[target.'cfg(target_os = "zkvm")'.dependencies]
+sp1-zkvm = "=6.10.0"
+
+[dev-dependencies]
+serde_json = "=1.0.157"

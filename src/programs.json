@@ -1,0 +1,34 @@
+{
+  "trustless-ai-1.1.1": {
+    "flashprove": "0.16.0",
+    "accept": "yes",
+    "vkey": "00b7a890fd9e87e628a3e61afcf69513c75e084c8b685693477678d7bec59e50",
+    "elfSha256": "997a0f1090e00dc68cf22d0e908bffeb17c740ef8230255a1de5e9726987cac0",
+    "elf": "https://github.com/trustless-ai/flashprove-onchain-verifier/releases/download/v1.1.1/flashprove-guest-997a0f10.elf",
+    "reproduced": false
+  },
+  "trustless-ai-1.1.0": {
+    "flashprove": "0.16.0",
+    "accept": "yes",
+    "vkey": "00c70855284536e82261c4682fe682bac8ab38ec39bc57559e2495425dc821bb",
+    "elfSha256": "821a53222f2cdb2612833caf5e37c8ee8023c816fc72cbe726adb644244ae519",
+    "elf": "https://github.com/trustless-ai/flashprove-onchain-verifier/releases/download/v1.1.0/flashprove-guest-821a5322.elf",
+    "reproduced": false
+  },
+  "trustless-ai-1.1.2": {
+    "flashprove": "0.16.0",
+    "accept": "yes",
+    "vkey": "007d9930dab38ed109c27a722c9dae977dab8b82f2ed5fd384017a32cd57e802",
+    "elfSha256": "02499ab8ca91cd4ee8e0a432392b7cbfeb76534aefd96adfc6661a5236a802b3",
+    "elf": null,
+    "reproduced": false
+  },
+  "hashprove-flashprove2-0.1.0": {
+    "flashprove": "0.20.0",
+    "accept": "both",
+    "vkey": "00f8bc5b5f065e8e7ef5fcaa4ca9aaaa863aa31be6bc0c0e4a07243e86fe3cf3",
+    "elfSha256": "6a4c0929f6787dd115568dc02bcba748ae69d7f2c3c48267e053a0acdc477d3b",
+    "elf": "https://github.com/ColdAI-org/hashprove/raw/v0.1.0/programs/flashprove2/out/hashprove-flashprove2",
+    "reproduced": false
+  }
+}

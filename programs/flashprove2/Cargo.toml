@@ -1,0 +1,15 @@
+# The program for the zkVM. The command line tool in host/ is a workspace of its own, so that the hundreds of crates
+# behind SP1's prover stay out of this one's Cargo.lock.
+[workspace]
+resolver = "2"
+members = ["verifier", "format", "guest"]
+exclude = ["host"]
+
+# Anthropic's flags (verifier/flags). The verifier's correctness counts on the overflow checks.
+[profile.release]
+opt-level = 3
+overflow-checks = true
+debug-assertions = false
+panic = "abort"
+lto = "fat"
+codegen-units = 1

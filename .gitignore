@@ -1,0 +1,11 @@
+node_modules/
+/package-lock.json
+/out/
+/cache/
+/trial/
+/receipts/
+/site/dist/
+.wrangler/
+.DS_Store
+.env
+*.receipt.json

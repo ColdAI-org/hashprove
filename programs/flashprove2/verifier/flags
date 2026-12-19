@@ -1,0 +1,1 @@
+--edition=2024 -Coverflow-checks=on -Cdebug-assertions=off -Cpanic=abort

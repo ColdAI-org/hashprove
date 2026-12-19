@@ -1,0 +1,16 @@
+[profile.default]
+src = "contracts"
+test = "test"
+out = "out"
+libs = []
+optimizer = true
+optimizer_runs = 200
+evm_version = "cancun"
+fs_permissions = [{ access = "read", path = "./fixtures" }, { access = "read", path = "./artifacts" }]
+
+[fmt]
+line_length = 110
+ignore = ["contracts/vendor/**"]
+
+[lint]
+lint_on_build = false

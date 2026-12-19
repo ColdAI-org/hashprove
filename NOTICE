@@ -1,0 +1,131 @@
+HashProve
+
+HashProve has the Apache License, Version 2.0. Its text is in the file LICENSE.
+
+This file lists the work of other people that this repository contains, with the credits that go with it. The licences and
+file headers were read on 2026-12-19. HashProve is not affiliated with any person or project named here.
+
+
+1. FlashProve on-chain verifier, by trustless-ai
+
+   Source   https://github.com/trustless-ai/flashprove-onchain-verifier
+            commit 275bec9697e06a2ab15d136260e0fb469d5db471
+
+   Files    Unchanged copies, in contracts/vendor/flashprove-onchain/:
+              interfaces/IAgentVerifier.sol
+              interfaces/IERC165.sol
+              interfaces/IProofVerifier.sol
+              interfaces/ISP1Verifier.sol            author in the file: Succinct Labs
+              libraries/FlashProvePublicValues.sol
+              zk/FlashProveZKVerifier.sol
+            Compiled from zk/FlashProveZKVerifier.sol:
+              artifacts/FlashProveZKVerifier.json
+
+   Licence  Each of these source files says "SPDX-License-Identifier: MIT". The repository as a whole says Apache License,
+            Version 2.0, in its LICENSE and its README.md. The files name no copyright holder. The text of the MIT License is
+            at the end of this file.
+
+   The NOTICE file of that repository begins with these lines:
+
+       FlashProve
+       Copyright 2026 Anthropic PBC
+
+       This product includes software developed at Anthropic PBC (https://www.anthropic.com/).
+
+   The rest of it is about other works. None of them is in the files listed here.
+
+
+2. Example proofs, by trustless-ai
+
+   Files    Unchanged copies from the same repository and its releases:
+              fixtures/full-size/      release v1.1.2, and docs/runs/2026-12-12-gpu-a100-fullsize/
+                                       (result.txt is called fp-host.result.txt there)
+              fixtures/small/          release v1.1.0, and docs/runs/2026-11-29-gpu-a100/
+              fixtures/small-1.1.1/    release v1.1.1
+
+   Licence  Apache License, Version 2.0, the licence of that repository.
+
+   Credits  fixtures/full-size: the run and its checks are by Tiago Merlini (TMerlini on GitHub) and Echo (Echo-Merlini on
+            GitHub), Trustless-AI working group. FlashProve and the example model behind the proof are by the FlashProve authors.
+
+            fixtures/full-size and fixtures/small: the compute was provided on Deucalion (CNCA/FCCN) under project
+            2026.00071.INOVIA.VERTICECRIATIVO, awarded by FCT through the BSC AI Factory.
+
+
+3. SP1 contracts, by Succinct
+
+   Source   https://github.com/succinctlabs/sp1-contracts
+            version v6.1.0, commit 2ac5ecbbe473421a963d67e55f182e9a36576f7c
+
+   Files    Unchanged copies, in contracts/vendor/sp1/:
+              ISP1Verifier.sol                       author in the file: Succinct Labs
+              v6.1.0/SP1VerifierGroth16.sol          author in the file: Succinct Labs
+              v6.1.0/Groth16Verifier.sol             author in the file: Remco Bloemen
+            Compiled from v6.1.0/SP1VerifierGroth16.sol:
+              artifacts/SP1Verifier.json
+
+   Licence  Each of these source files says "SPDX-License-Identifier: MIT". The files name no copyright holder, and the
+            repository has no licence file of its own in this version. The text of the MIT License is at the end of this file.
+
+
+4. Hiero contracts
+
+   Source   https://github.com/hiero-ledger/hiero-contracts
+            contracts/token-service/IHederaTokenService.sol, read on the branch "main" on 2026-12-19
+
+   Files    contracts/IHederaTokenService.sol repeats four definitions from that file: KeyValue, TokenKey, Expiry and
+            HederaToken.
+
+   Licence  Apache License, Version 2.0, in the header of the file and in the repository's LICENSE. Its package.json names
+            "2025 Hedera Hashgraph, LLC" as the author.
+
+
+5. FlashProve 2 (version 0.20.0), by Anthropic
+
+   Source   https://github.com/anthropics/FlashProve, Copyright 2026 Anthropic PBC
+
+   Files    Unchanged copies:
+              vendor/flashprove2/                    fv.wasm (built from proved/, with the checksum in their SUMS),
+                                                     run.mjs (from proved/web/), LICENSE, NOTICE, licenses/
+              programs/flashprove2/verifier/         their plain verifier from proved/, with its LICENSE, NOTICE and third_party/
+              fixtures/flashprove2/                  their toy, from examples/stored and proved/stored
+            Made from their file proved/programs.sums:
+              vendor/flashprove2/plans.json and the list of plans in programs/flashprove2/guest/
+            Changed: the toy's file "requests" has "stops" added.
+            Built with their verifier inside: programs/flashprove2/out/hashprove-flashprove2
+
+   Licence  Apache License, Version 2.0. The verifier contains parts of BLAKE2 (CC0 1.0), BoringSSL (ISC) and BearSSL (MIT).
+            Their NOTICE in both folders names these works and their copyright holders.
+
+
+6. Work that HashProve uses and does not contain
+
+   FlashProve 0.16.0 makes the first proof of every reply. HashProve reads its file formats and contains none of its files.
+   Source   https://github.com/anthropics/FlashProve
+   Licence  Apache License, Version 2.0
+
+   "npm install" fetches these packages, and the packages that they need. Each one comes with its own licence:
+     @ethereumjs/common 10.2.0       MIT
+     @ethereumjs/evm 10.2.0          MPL-2.0
+     @ethereumjs/util 10.2.0         MPL-2.0
+     @hiero-ledger/sdk 2.91.0        Apache-2.0
+     ethers 6.17.0                   MIT
+   For the tests only:
+     @grpc/grpc-js 1.13.6            Apache-2.0
+     @hiero-ledger/proto 2.32.1      Apache-2.0
+
+
+The MIT License, for the files above that name it. They give no year and no copyright holder, so none is added here.
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation
+   files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy,
+   modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+   Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+   WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+   COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+   ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

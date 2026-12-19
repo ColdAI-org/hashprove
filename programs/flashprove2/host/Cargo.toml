@@ -1,0 +1,30 @@
+# A workspace of its own: SP1's prover brings hundreds of crates, which the program doesn't use.
+[workspace]
+
+[package]
+name = "fp2-host"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "fp2"
+path = "src/main.rs"
+
+[features]
+# Counts cycles by part, for a program that was built with the feature `measure`.
+profiling = ["sp1-sdk/profiling"]
+# Proves on an NVIDIA GPU, on Linux.
+cuda = ["sp1-sdk/cuda"]
+
+[dependencies]
+fp2-format = { path = "../format" }
+fp2-program = { path = "../guest" }
+serde_json = "=1.0.157"
+sha2 = "=0.10.9"
+sp1-sdk = { version = "=6.10.0", features = ["blocking"] }
+
+# The tool also runs Anthropic's verifier by itself, and that one needs the overflow checks.
+[profile.release]
+overflow-checks = true

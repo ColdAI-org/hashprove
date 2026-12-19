@@ -1,0 +1,69 @@
+/* For make.mjs only: how the parts of the pages lie in the pictures. */
+body {
+  overflow: hidden;
+  background: var(--ground); /* the grain of the paper would make the files three times as large */
+}
+.social {
+  position: relative;
+  height: 630px;
+  padding: 44px 0 0 64px;
+}
+.social .brand {
+  padding: 0;
+  gap: 14px;
+  font-size: 40px;
+}
+.social .mark {
+  width: 46px;
+  height: 46px;
+}
+.social h1 {
+  max-width: 980px;
+  margin-top: 28px;
+  font-size: 78px;
+  line-height: 1;
+}
+.social .bars {
+  position: absolute;
+  left: 480px;
+  width: 660px;
+}
+.social .stands {
+  bottom: 187px;
+}
+.social .line,
+.social .below {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 443px;
+}
+.social .line {
+  top: 431px;
+  margin: 0;
+}
+.social .below {
+  bottom: 0;
+}
+.social .hangs {
+  top: 0;
+}
+.social .word {
+  position: absolute;
+  left: 64px;
+  bottom: 52px;
+  font-size: 46px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+}
+.icon .sign {
+  width: 128px;
+}
+.icon .mark {
+  width: 44px;
+  height: 44px;
+  stroke-width: 4;
+}

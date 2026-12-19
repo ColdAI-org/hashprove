@@ -1,0 +1,5 @@
+BoringSSL, crypto/fipsmodule/modes/gcm_nohw.c. Copyright (c) 2019, Google Inc. Licence: ISC (LICENSE, first part)
+BearSSL 0.6, src/hash/ghash_ctmul.c. Copyright (c) 2016 Thomas Pornin. Licence: MIT (LICENSE, second part)
+
+The carry-less product in proved_*.rs is adapted from these. Changed: it is in Rust, and serves another field.
+proved/FV/ThirdParty/Half.lean has a part of it in Lean.
