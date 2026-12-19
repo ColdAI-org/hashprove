@@ -21,7 +21,7 @@ const today = join(work, "today");
 const between = join(work, "between");
 const later = join(work, "later");
 const none = { contact: null, npm: false, github: null, audit: null, untried: "A real HashPack", security: null, walletconnect: null, contract: null };
-const early = { ...config, ...none, ants: { ...config.ants, contract: null, token: null } };
+const early = { ...config, ...none, ants: { ...config.ants, contract: null, token: null, vote: null, voteId: null, opensAt: null } };
 await site(early, today);
 await site({ ...early, npm: true, walletconnect: "0123456789abcdef0123456789abcdef" }, between);
 await site(
@@ -35,13 +35,13 @@ await site(
     security: "mailto:security@example.com",
     walletconnect: "0123456789abcdef0123456789abcdef",
     contract: "0x1111111111111111111111111111111111111111",
-    ants: { ...config.ants, contract: "0x2222222222222222222222222222222222222222", token: "0.0.7654321" },
+    ants: { ...config.ants, contract: `0x${"2".repeat(40)}`, token: "0.0.7654321", vote: `0x${"3".repeat(40)}`, voteId: "0.0.7654322", opensAt: 1_798_416_000 },
   },
   later,
 );
 
 const filesIn = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
-const PAGES = ["index.html", "seal.html", "ants.html", "fund.html", "privacy.html", "404.html"];
+const PAGES = ["index.html", "seal.html", "miners.html", "ants.html", "fund.html", "privacy.html", "404.html"];
 const read = (dir, name) => readFileSync(join(dir, name), "utf8");
 const all = (text, pattern) => Array.from(text.matchAll(pattern), (m) => m[1]);
 const words = (page) => page.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
@@ -265,14 +265,19 @@ test("the policy lets pages talk to the two public mirror nodes and the website 
   for (const line of read(today, "_headers").split("\n")) assert.ok(line.length <= 2000, "Cloudflare reads no longer lines");
 });
 
-test("only /seal may also talk to WalletConnect", () => {
+test("only /seal and /miners may also talk to WalletConnect", () => {
   // Cloudflare joins two policies with a comma, and a browser then keeps to both. So the second rule has to take the first away.
-  const [everywhere, seal, ...more] = all(read(today, "_headers"), /^ {2}Content-Security-Policy: (.*)$/gm);
-  assert.equal(more.length, 0);
-  assert.match(read(today, "_headers"), /^\/seal\n {2}! Content-Security-Policy\n {2}Content-Security-Policy: /m);
-  assert.ok(read(today, "_headers").indexOf("\n/seal\n") > read(today, "_headers").indexOf("\n/*\n"), "Cloudflare goes through the rules in this order");
-  assert.equal(seal.replace(" wss://relay.walletconnect.org", "").replace(" frame-src https://verify.walletconnect.org;", ""), everywhere);
+  const headers = read(today, "_headers");
+  const [everywhere, ...exceptions] = all(headers, /^ {2}Content-Security-Policy: (.*)$/gm);
+  assert.equal(exceptions.length, 2);
+  for (const path of ["/seal", "/miners"]) {
+    assert.ok(headers.includes(`\n${path}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${exceptions[0]}\n`), path);
+    assert.ok(headers.indexOf(`\n${path}\n`) > headers.indexOf("\n/*\n"), "Cloudflare goes through the rules in this order");
+  }
+  assert.equal(exceptions[0].replace(" wss://relay.walletconnect.org", "").replace(" frame-src https://verify.walletconnect.org;", ""), everywhere);
   assert.doesNotMatch(everywhere, /walletconnect/);
+  const open = PAGES.filter((name) => read(later, name).includes("data-project="));
+  assert.deepEqual(open, ["seal.html", "miners.html"], "the pages that connect a wallet are those with the exception");
 });
 
 test("text has enough contrast, in both themes and on the roughest charcoal", () => {

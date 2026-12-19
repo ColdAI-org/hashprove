@@ -90,7 +90,7 @@ proof, ask them. HashProve takes proofs from two versions:
 | `YES` means | every checked token is the model's first choice at its place | every reply has the score 0: it is exactly what the model gives |
 | `WITHIN LIMITS` means | the tokens were close enough, under limits that the provider sets | every reply is within FlashProve's rule, but at least one has a score above 0. That is evidence, and not proof |
 | FlashProve's own proof | 4 to 19 MB | about 23 MB for a batch. It takes eight NVIDIA H100 |
-| Our step from there to the bundle | 1 h 6 min for a small example, 14 h 6 min for a full-size one, on one NVIDIA A100 (measured by trustless-ai) | nobody has done it yet. We estimate 40 to 45 min for a batch on one A100, and more if the replies were sampled |
+| Our step from there to the bundle | 1 h 6 min for a small example, 14 h 6 min for a full-size one, on one NVIDIA A100 (measured by trustless-ai) | 7 min for Anthropic's toy, on one NVIDIA A40. We estimate 40 to 45 min for a batch on one A100, and more if the replies were sampled |
 | Tried with | two public examples | only Anthropic's toy, because no real batch is public |
 
 With FlashProve 2, a customer does not have to wait for a bundle. The provider can seal a batch as it is and hand out its files.
@@ -185,7 +185,7 @@ on top.
 
 $ANTS is a token on Hedera that people earn by putting their proofs on record in public. A contract, the mine, checks each proof and
 makes the tokens. There is no other way to make them, and nobody gets any in advance.
-[hashprove.dev/ants](https://hashprove.dev/ants) says whether the mine is open.
+[hashprove.dev/miners](https://hashprove.dev/miners) shows the mine live, with its halving schedule, and holders vote there.
 
 - At most 13,011,983 ANTS will ever exist. All proofs of a day share that day's pot, and the pot halves every 91 days.
 - A mined proof is public, for good. The project takes a commission of $0.001 for it, in HBAR.

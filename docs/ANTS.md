@@ -6,8 +6,8 @@ $ANTS is a token on Hedera for people who put FlashProve proofs on record in pub
 a proof to a contract called the mine. This is called mining.
 
 This page says what the contracts [AntsMine.sol](../contracts/AntsMine.sol) and [AntsVote.sol](../contracts/AntsVote.sol) do.
-Nobody outside the project has audited them, and nobody can repair or stop them. [hashprove.dev/ants](https://hashprove.dev/ants) says
-whether the mine is open, and names the token.
+Nobody outside the project has audited them, and nobody can repair or stop them. [hashprove.dev/miners](https://hashprove.dev/miners)
+shows the mine live, with its halving schedule and its votes.
 
 ## The token
 
@@ -56,7 +56,7 @@ Steps 1 and 2 make the whole bundle public, for good. Read
 
 | What | Commission for the project | Hedera's fee, about |
 |---|---|---|
-| open a model | none | $0.04 |
+| open a model | none | $0.05 |
 | mine a proof | $0.001 | $0.03 |
 | claim | none | less than $0.01, plus $0.06 once if your account has to allow the token first. The tool does that for you |
 
@@ -87,9 +87,11 @@ that can change. It changes in two ways.
 
 1. The project proposes a program, with a link to its source, its build and its audits. Only one account can do that, and it is
    fixed at the launch. One vote runs at a time.
-2. Everybody who holds ANTS can vote with them: `mine vote no 100`. One ANTS is one vote. **You can vote yes for 12 days and no for
-   14.** So nobody can win with a late yes that the others do not see coming. You cannot take a vote back, but you can add more.
-3. The contract keeps these ANTS until the vote is over. Then you get them back with `mine unlock`, whichever way you voted.
+2. Everybody who holds ANTS can vote with them: with HashPack at [hashprove.dev/miners](https://hashprove.dev/miners#votes), or with
+   `mine vote no 100`. One ANTS is one vote. **You can vote yes for 12 days and no for 14.** So nobody can win with a late yes that the
+   others do not see coming. You cannot take a vote back, but you can add more.
+3. The contract keeps these ANTS until the vote is over. Then you get them back on the same page or with `mine unlock`, whichever way
+   you voted.
 4. The program is accepted if more ANTS say yes than no, and if the yes votes are at least a tenth of all ANTS that exist when the
    votes are counted.
 5. It counts from 77 days after that. This leaves everybody time to look at it.

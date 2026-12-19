@@ -20,11 +20,12 @@ export const privacy = (c, { assets }) =>
     <section aria-labelledby="site">
       <h2 id="site">This website</h2>
       <ul class="plain-list">
-        <li>No cookies and no analytics. Nothing is loaded from somebody else, unless you <a href="#sealing">seal with HashPack</a>.</li>
+        <li>No cookies and no analytics. Nothing is loaded from somebody else, unless you <a href="#sealing">seal</a> or <a href="#voting">vote</a> with HashPack.</li>
         <li>Checks run in your browser. Your files and your texts stay on your device.</li>
         <li>Cloudflare delivers these pages. Like every web host, it sees your IP address and which page you open.</li>
         <li>To check a receipt, a reference, a model’s record or an account, your browser asks a <b>mirror node</b>. That is a public server
-          with a copy of the ledger. It sees your IP address and what you look up, and never your text or your receipt.</li>
+          with a copy of the ledger. It sees your IP address and what you look up, and never your text or your receipt. The page
+          <a href="/miners">Miners</a> asks it for the mine’s numbers as long as you look at it.</li>
       </ul>
     </section>
     <section aria-labelledby="sealing">
@@ -52,6 +53,12 @@ export const privacy = (c, { assets }) =>
           fingerprint of your text and your IP address, and from ChatGPT or Claude on the web the text itself. We see none of that. Ask
           whoever runs it what they keep.</dd></div>
       </dl>
+    </section>
+    <section aria-labelledby="voting">
+      <h2 id="voting">When you vote with your $ANTS</h2>
+      <p>Everybody can see a vote, for ever: your account, how many $ANTS, and yes or no. WalletConnect and HashPack take part as they do when
+        you <a href="#sealing">seal a text</a>. Your browser keeps what you chose until the vote is on Hedera, so that nothing is lost if the
+        page closes.</p>
     </section>
     <section aria-labelledby="card">
       <h2 id="card">When you buy HBAR by card</h2>

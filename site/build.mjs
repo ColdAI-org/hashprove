@@ -11,6 +11,7 @@ import { fund } from "./pages/fund.js";
 import { home } from "./pages/home.js";
 import { licences } from "./pages/licences.js";
 import { llms, llmsFull } from "./pages/llms.js";
+import { miners } from "./pages/miners.js";
 import { missing } from "./pages/missing.js";
 import { privacy } from "./pages/privacy.js";
 import { sealing } from "./pages/seal.js";
@@ -113,9 +114,11 @@ export async function site(config, dist) {
       undecided: cli("check", ...proof, "--json"),
     },
   };
+  const logo = readFileSync(here("../assets/ants.svg"), "utf8");
   const pages = {
     "index.html": home(config, { ...facts, assets }),
-    "ants.html": ants(config, { assets, help: facts.help, logo: readFileSync(here("../assets/ants.svg"), "utf8") }),
+    "ants.html": ants(config, { assets, help: facts.help, logo }),
+    "miners.html": miners(config, { assets, programs: facts.programs, logo }),
     "seal.html": sealing(config, { assets }),
     "fund.html": fund(config, { assets }),
     "privacy.html": privacy(config, { assets }),
@@ -124,7 +127,7 @@ export async function site(config, dist) {
     "llms-full.txt": llmsFull(config, facts),
     "licences.txt": licences([[checker.inputs, here("../node_modules")], [wallet.inputs, here("node_modules")]], readFileSync(here("../NOTICE"), "utf8"), readFileSync(here("fonts/OFL.txt"), "utf8")),
     "robots.txt": `User-agent: *\nAllow: /\nSitemap: ${config.url}/sitemap.xml\n`,
-    "sitemap.xml": `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", "/seal", "/ants", "/privacy"].map((path) => `<url><loc>${config.url}${path}</loc></url>`).join("")}</urlset>\n`,
+    "sitemap.xml": `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", "/seal", "/miners", "/ants", "/privacy"].map((path) => `<url><loc>${config.url}${path}</loc></url>`).join("")}</urlset>\n`,
   };
   for (const [path, page] of Object.entries(pages)) write(path, String(page));
   cpSync(here("static"), dist, { recursive: true });

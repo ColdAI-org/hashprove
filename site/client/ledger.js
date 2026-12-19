@@ -1,4 +1,4 @@
-// What the page asks Hedera's public mirror node before and after the wallet signs. Nothing here can spend or change anything.
+// What the pages ask Hedera's public mirror node. Nothing here can spend or change anything.
 
 /** What every log of HashProve says about itself. */
 export const MEMO = "hashprove:1";
@@ -9,13 +9,14 @@ export const PRICES = { log: [0.02, 0.1], seal: [0.0008, 0.01] };
 export function openMirror(network) {
   const base = `https://${network}.mirrornode.hedera.com`;
 
-  /** Null: there is no such thing. */
-  async function read(path) {
+  /** Null: there is no such thing. `refused` gets to see the answer if the server did not like the question. */
+  async function read(path, { refused, ...how } = {}) {
     let res;
     try {
-      res = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(15_000) });
+      res = await fetch(`${base}${path}`, { ...how, signal: AbortSignal.timeout(15_000) });
       if (res.status === 404) return null;
       if (res.ok) return await res.json();
+      if (refused && res.status === 400) return refused(await res.json());
     } catch {}
     const message = `Hedera’s public server did not answer${res ? ` (${res.status})` : ""}. Try again in a minute.`;
     throw Object.assign(new Error(message), { unclear: true });
@@ -33,7 +34,8 @@ export function openMirror(network) {
       const found = await read(`/api/v1/accounts/${id}?transactions=false`);
       const gone = !found?.key || found.deleted;
       if (gone) throw Object.assign(new Error(`Hedera’s ${network === "mainnet" ? "main" : "test"} network has no account ${id}.`), { gone });
-      return { id, key: found.key, tinybars: found.balance?.balance ?? 0, since: Number(found.created_timestamp ?? 0) };
+      const { key, balance, evm_address: address, created_timestamp: since } = found;
+      return { id, key, address, tinybars: balance?.balance ?? 0, since: Number(since ?? 0) };
     },
 
     /** What a dollar is in tinybars. */
@@ -49,6 +51,29 @@ export function openMirror(network) {
 
     /** The nodes with the lowest numbers: every wallet knows them, because they have been there the longest. */
     nodes: async () => (await read("/api/v1/network/nodes?limit=5&order=asc")).nodes.map((n) => n.node_account_id),
+
+    /**
+     * What a contract answers, as hex digits. Nothing gets signed, sent or paid.
+     * @param from what the contract would say to this account. If it refuses, the error has `data`, which says why
+     */
+    async call(to, data, from) {
+      const body = JSON.stringify({ block: "latest", to, data, ...(from && { from }) });
+      const refused = (answer) => ({ data: answer._status?.messages?.[0]?.data ?? "0x" });
+      const answer = await read("/api/v1/contracts/call", { method: "POST", headers: { "content-type": "application/json" }, body, refused });
+      if (answer?.data) throw Object.assign(new Error("The contract refuses it."), { data: answer.data });
+      if (!(from ? /^0x/ : /^0x([\da-f]{64})+$/i).test(answer?.result)) throw Object.assign(new Error("Hedera’s public server does not find the contract."), { unclear: true });
+      return answer.result;
+    },
+
+    /** How much of a token there is, in its smallest units. */
+    minted: async (token) => BigInt((await read(`/api/v1/tokens/${token}`))?.total_supply ?? 0),
+
+    /** How much of a token an account has, and how much of that it lets another account take. */
+    holds: async (id, token) => BigInt((await read(`/api/v1/accounts/${id}/tokens?token.id=${token}`))?.tokens?.[0]?.balance ?? 0),
+    async allows(id, token, spender) {
+      const found = await read(`/api/v1/accounts/${id}/allowances/tokens?spender.id=${spender}&token.id=${token}`);
+      return BigInt(found?.allowances?.[0]?.amount ?? 0);
+    },
 
     /** The account's own log: the one that this browser remembers, or else the newest one that Hedera shows. */
     async findLog(account, remembered) {

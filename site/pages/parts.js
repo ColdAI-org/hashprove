@@ -71,6 +71,7 @@ ${CHARCOAL}
   <p>${lamp(c.contract)}${standing(c)}</p>
   <nav aria-label="Main">
     <a href="/seal">Seal</a>
+    <a href="/miners">Miners</a>
     <a href="/#check">Check</a>
     <a href="/#start">Start</a>
     <a href="/#review">Security</a>
@@ -90,6 +91,7 @@ ${body}
       ${c.github && html`<a href="${c.github}">Source code</a>`}
       <a href="/#limits">What a proof does not show</a>
       <a href="/#review">Security</a>
+      <a href="/miners">Miners: the mine, live</a>
       <a href="/ants">$ANTS, the reward token</a>
       <a href="/privacy">Privacy</a>
       <a href="/licences.txt">Open-source licences</a>
@@ -159,3 +161,23 @@ export const copyable = (id, label, text, { ready = true, prose = false } = {}) 
   <figcaption><span>${label} ${soon(ready)}</span><button type="button" data-copy="${id}" aria-label="Copy: ${label}" hidden>Copy</button></figcaption>
   <pre><code id="${id}">${prose ? text : codeLines(text)}</code></pre>
 </figure>`;
+
+/** Where a page says what HashPack wants next. `steps`: [name, what happens, what to say about it]. client/desk.js does the rest. */
+export const doing = (steps) => html`<div class="doing" hidden>
+        <ol>
+          ${steps.map(([name, what, note]) => html`<li data-step="${name}"><b>${what}</b> <span>${note}</span></li>
+          `)}
+        </ol>
+        <p id="ask-say" role="status"></p>
+        <div id="ask-code" hidden><svg viewBox="0 0 1 1" role="img" aria-label="A code for HashPack on your phone"><path/></svg></div>
+        <code id="ask-pairing" hidden></code>
+        <p class="row">
+          <a class="button go" id="ask-app" target="_blank" rel="noopener noreferrer" hidden>Open HashPack</a>
+          <a class="button go" id="ask-fund" target="_blank" hidden>Pay HBAR in</a>
+          <button type="button" id="ask-window" hidden>Show the window again</button>
+          <button type="button" id="ask-phone" hidden>Use my phone instead</button>
+          <span id="ask-copy" hidden><button type="button" data-copy="ask-pairing" hidden>Copy the code</button></span>
+          <button type="button" id="ask-leave">Use another account</button>
+          <button type="button" id="ask-stop">Cancel</button>
+        </p>
+      </div>`;

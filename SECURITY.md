@@ -181,7 +181,8 @@ is for `YES` alone. `register` counts only `YES` unless you choose `--accept wit
 - **The same weights can be used in two ways.** So check a model's plan against its description once, with Anthropic's `fv`, before
   you rely on its commitment.
 - **Nobody has seen a real batch pass here.** The only public example is Anthropic's toy. We tested with that and with made-up
-  values.
+  values. On 2026-12-19 we made [a real proof](fixtures/flashprove2-program/bundle.bin) about the toy. Succinct's verifier contract
+  accepts it, also on Hedera's test network. It says `NOT A VERIFICATION`, so HashProve's contract refuses it, as it should.
 
 ## $ANTS
 
@@ -238,9 +239,10 @@ $ANTS is not affiliated with Anthropic, and it has nothing to do with Anthropic'
 - **Nobody can repair or stop the contracts**, also if there is a flaw in them.
 - **A text without a proof stays a text without a proof.** HashProve cannot tell which model wrote it. Only whoever runs the model can make
   a proof, and we know of no AI service that gives its customers one yet. That includes ChatGPT and Claude.
-- **Not tried by 2026-12-19:** any public network, sealing inside a real AI app, the website with a real HashPack or on a real phone,
-  Firefox, Windows, and a real proof for FlashProve 2. The tests run HashProve's own contract on a local chain. Succinct's verifier
-  contract, which checks the proof for it, also ran on the mainnet and testnet mirror node EVM, read-only.
+- **Tried by 2026-12-19:** on Hedera's test network, everything that the tool can write there, in [a trial of 27
+  steps](scripts/trial.mjs) with a copy of the contracts that has shorter days. On the main network, a seal from the website with HashPack.
+- **Not tried by 2026-12-19:** sealing inside a real AI app, voting on the website with a real HashPack, the website in Firefox, on
+  Windows and on every kind of phone, and a proof about a real batch of FlashProve 2.
 - The example proofs use made-up weights.
 - A withdrawal in the log does not reach back. A proof that was sealed or published before it still passes, and the words in
   brackets name the withdrawal and its date. A proof with a later date, or with none, fails.

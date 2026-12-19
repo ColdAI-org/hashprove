@@ -1,6 +1,6 @@
 # Cloudflare Pages sends these with every page. The policy lets a page load only its own files, and lets it talk only to the two
-# public mirror nodes of Hedera and to this website itself, so no page can send anything about a visitor to anybody else. There is
-# one exception, at the end: /seal also talks to WalletConnect, which carries messages to the visitor's wallet.
+# public mirror nodes of Hedera and to this website itself, so no page can send anything about a visitor to anybody else. There are
+# two exceptions, at the end: /seal and /miners also talk to WalletConnect, which carries messages to the visitor's wallet.
 # "no-transform" makes Cloudflare deliver the pages exactly as they are here. Without it, Cloudflare adds a script of its own that counts
 # visitors, and rewrites e-mail addresses. The price: it does not compress the pages. The files in /assets stay compressed.
 /*
@@ -17,7 +17,10 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
-# Only here: WalletConnect's server for messages, and its page that tells the wallet which website is asking.
+# Only on these two pages: WalletConnect's server for messages, and its page that tells the wallet which website is asking.
 /seal
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://mainnet.mirrornode.hedera.com https://testnet.mirrornode.hedera.com wss://relay.walletconnect.org; frame-src https://verify.walletconnect.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+/miners
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://mainnet.mirrornode.hedera.com https://testnet.mirrornode.hedera.com wss://relay.walletconnect.org; frame-src https://verify.walletconnect.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

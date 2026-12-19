@@ -1398,10 +1398,10 @@ input[type="checkbox"] {
 .quarters td {
   vertical-align: middle;
 }
-.quarters :nth-child(2) {
+.quarters tr > :nth-child(2) {
   width: 62%;
 }
-.quarters :last-child {
+.quarters tr > :last-child {
   padding-right: 0;
   text-align: right;
 }
@@ -1426,6 +1426,175 @@ input[type="checkbox"] {
 .coin img {
   flex: none;
 }
+/* ---------------------------------------------------------------- the mine, live. Its numbers stand on the line */
+.board {
+  display: grid;
+  gap: clamp(56px, 7vw, 92px);
+  padding-block: clamp(32px, 6vw, 72px) clamp(64px, 8vw, 120px);
+}
+.board .say {
+  display: grid;
+  gap: 18px;
+}
+.board h2 {
+  font-size: clamp(30px, 3.2vw, 40px);
+}
+.board h2 .soon {
+  vertical-align: middle;
+}
+.board section > * + *,
+#poll > * + *,
+#past > * + * {
+  margin-top: 18px;
+}
+.board section > h3,
+#poll,
+#past {
+  margin-top: 44px;
+}
+.board :is(section, #poll) > :is(p, ul, form, .doing, .facts) {
+  max-width: 43em;
+}
+.board form {
+  gap: 16px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px 0;
+}
+.tiles div {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+}
+.tiles dt {
+  font-weight: 600;
+}
+.tiles dd {
+  padding-right: 20px;
+}
+.tiles dt + dd {
+  padding: 0;
+  font: 600 clamp(31px, 3.7vw, 50px) / 1.15 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.tiles dt + dd::after {
+  content: "";
+  display: block;
+  height: 24px;
+  margin-block: -6px -2px;
+  background: linear-gradient(var(--ink), var(--ink)) center / 100% 4px no-repeat;
+  filter: url("#charcoal");
+}
+.trail,
+.days {
+  max-width: 800px;
+}
+.board .trail {
+  margin-top: 26px;
+}
+.trail svg,
+.days svg {
+  width: 100%;
+  fill: currentColor;
+}
+.trail path {
+  stroke: var(--line);
+  stroke-width: 3;
+}
+.trail .done {
+  stroke: var(--ink);
+}
+.trail .small,
+.days .small {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 6px;
+}
+.board .days {
+  margin-top: 52px;
+}
+.days figcaption {
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+.plot {
+  position: relative;
+}
+.plot > svg {
+  position: absolute;
+  inset: 0;
+}
+.days path {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.days text {
+  font: 500 14px var(--mono);
+}
+.days .now {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+}
+.days .room {
+  fill: transparent;
+}
+.days .room:hover {
+  fill: var(--ink);
+  fill-opacity: 0.08;
+}
+.schedule th .small {
+  white-space: nowrap;
+}
+.schedule [aria-current] > * {
+  font-weight: 700;
+}
+.schedule [aria-current] th::after {
+  content: " now";
+}
+.tally {
+  display: grid;
+  gap: 10px;
+  max-width: 43em;
+}
+.tally [data-side] {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr) 11em;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tally span {
+  text-align: right;
+}
+.tally svg {
+  display: block;
+  width: 100%;
+  height: 22px;
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+}
+.tally rect {
+  vector-effect: non-scaling-stroke;
+  transition: width 0.35s var(--arrive);
+}
+.tally [data-side="no"] svg {
+  fill: none;
+}
+#vote-said {
+  padding-top: 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+#vote-said:empty {
+  display: none;
+}
+
 .missing {
   min-height: 60vh;
   padding-block: clamp(48px, 10vw, 140px);
@@ -1499,6 +1668,35 @@ input[type="checkbox"] {
   }
 }
 @media (max-width: 699px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tiles dd {
+    padding-right: 14px;
+  }
+  .days text {
+    font-size: 27px;
+  }
+  .quarters.schedule tr {
+    display: grid; /* the ants get a line of their own */
+    grid-template-columns: 1fr auto;
+    border-bottom: 1px solid var(--line);
+  }
+  .quarters.schedule tr > * {
+    border: 0;
+  }
+  .quarters.schedule tr > :nth-child(2) {
+    grid-area: 2 / 1 / 3 / 3;
+    width: auto;
+    padding: 0 0 12px;
+  }
+  .tally [data-side] {
+    grid-template-columns: 2.2em minmax(0, 1fr);
+  }
+  .tally span {
+    grid-column: 2;
+    text-align: left;
+  }
   .top {
     gap: 0 8px;
   }

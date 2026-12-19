@@ -1,5 +1,5 @@
-// The two transactions behind a seal, as the bytes that a wallet signs. One makes the visitor's own log on Hedera, and the other
-// writes a message into it. Hedera's SDK would make this page a megabyte larger, so test/seal.test.mjs compares the bytes with it.
+// The transactions of this website, as the bytes that a wallet signs: two for a seal, and two for a vote. Hedera's SDK would make the
+// pages a megabyte larger, so test/seal.test.mjs and test/miners.test.mjs compare the bytes with it.
 
 import { unhex } from "./texts.js";
 
@@ -18,7 +18,7 @@ function varint(number) {
 const number = (field, n) => (Number(n) ? [...varint(field << 3), ...varint(n)] : []);
 const bytes = (field, b) => [...varint((field << 3) | 2), ...varint(b.length), ...b];
 const text = (field, t) => bytes(field, new TextEncoder().encode(t));
-/** An account or a topic, such as 0.0.12345. */
+/** An account, a topic, a token or a contract, such as 0.0.12345. */
 const entity = (id) => id.split(".").flatMap((part, i) => number(i + 1, part));
 
 /** A key as the mirror node shows it. */
@@ -50,3 +50,11 @@ export const makeLog = (o, { memo, key }) =>
 
 export const writeTo = (o, { topic, message }) =>
   transaction(o, (id) => bytes(27, [...bytes(1, entity(topic)), ...text(2, message), ...bytes(3, [...bytes(1, id), ...number(2, 1), ...number(3, 1)])]));
+
+/** Lets another account, such as a contract, take up to `amount` of the payer's tokens. */
+export const allow = (o, { token, spender, amount }) =>
+  transaction(o, () => bytes(48, bytes(3, [...bytes(1, entity(token)), ...bytes(2, entity(o.payer)), ...bytes(3, entity(spender)), ...number(4, amount)])));
+
+/** Calls a contract. `data`: what `encode` in mine.js makes. */
+export const callContract = (o, { contract, gas, data }) =>
+  transaction(o, () => bytes(7, [...bytes(1, entity(contract)), ...number(2, gas), ...bytes(4, unhex(data.slice(2)))]));

@@ -288,7 +288,7 @@ const kinds = () => {
         ["Its program", html`Its name starts with <code>hashprove-flashprove2</code>.`],
         ["It covers", "The whole reply, and it sees whether the reply was cut short."],
         ["To see which reply", "Your own request, and a small file from the provider."],
-        ["To make one", "Eight H100 GPUs for the batch. Then one A100 for 40 to 45 minutes, and more if the replies were sampled. That is our estimate: nobody has done this step yet."],
+        ["To make one", "Eight H100 GPUs for the batch. Then one A100 for 40 to 45 minutes, and more if the replies were sampled. That is our estimate. For Anthropic’s toy, one A40 took 7 minutes."],
         ["Tried with", "Only Anthropic’s toy, because no real batch is public."],
       ],
     )}
@@ -488,8 +488,7 @@ const known = (c) => html`<section class="start wide" id="known-limits" aria-lab
     <div><dt>FlashProve 0.16</dt><dd>Its checking program, by trustless-ai, does not do every check that Anthropic’s own verifier does, and
       <a href="${NOT_PORTED}">its source says so</a>.</dd></div>
     <div><dt>FlashProve 2</dt><dd>It gives each reply a score. Only score 0 means exactly what the model gives. Anything above is evidence, and
-      not proof. Nobody has made a real proof with our checking program so far. We tried it with Anthropic’s toy example, because no real
-      batch is public.</dd></div>
+      not proof. Our checking program has made one proof so far. It is about Anthropic’s toy example, because no real batch is public.</dd></div>
     <div><dt>Sealed texts</dt><dd>A seal shows that a text existed at a certain time. It does not show who wrote it, which model, or whether it is
       true.</dd></div>
     <div><dt>How long it lasts</dt><dd>Hedera plans a rent for contracts, and later for logs. After that, one that nobody pays for can

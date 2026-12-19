@@ -23,7 +23,7 @@ export default {
   audit: null,
 
   // What nobody has tried so far. The list of known limits says it. Take out what you have tried, and write null when nothing is left.
-  untried: "The website with a real HashPack, on a real phone, in Firefox and on Windows",
+  untried: "Voting with a real HashPack, and this website in Firefox, on Windows and on every kind of phone",
 
   // Where people report a flaw in private: a page, or an address such as "mailto:security@example.com". null: there is none yet.
   security: "https://github.com/ColdAI-org/hashprove/security/advisories/new",
@@ -35,11 +35,14 @@ export default {
   // The HashProve contract on Hedera's main network (0x...). It comes by itself, and is null until the contract is there.
   contract: live.contracts?.HashProve?.address ?? null,
 
-  // $ANTS. `contract` (0x...) and `token` (0.0.12345) come by themselves too, after a launch that came to its end. The other numbers
-  // are those of ../contracts/AntsMine.sol, and `npm test` compares the two.
+  // $ANTS. `contract` (0x...) and `token` (0.0.12345) come by themselves too, after a launch that came to its end, and so do
+  // the next three. The other numbers are those of ../contracts/AntsMine.sol, and `npm test` compares the two.
   ants: {
     contract: (live.token && live.contracts.AntsMine.address) ?? null,
     token: live.token ?? null,
+    vote: live.vote ?? null, // the contract of the votes (0x...), and its number (0.0.12345)
+    voteId: live.voteId ?? null,
+    opensAt: live.opensAt ?? null, // when the first day begins, in seconds since 1970
     maxSupply: 13_011_983,
     quarterDays: 91,
     fullDay: 1_000, // so many proofs earn the whole pot of a day

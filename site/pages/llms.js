@@ -287,8 +287,8 @@ Making a proof takes the model's weights.
 - FlashProve 0.16: 1 hour and 6 minutes for a small example and 14 hours and 6 minutes for a full-size one, on one A100 GPU, for each
   reply (measured by trustless-ai).
 - FlashProve 2: eight H100 GPUs for the batch. Then 40 to 45 minutes on one A100 for the small file, and more if the replies were
-  sampled. That is our estimate, and nobody has done this step yet. A provider can skip it and seal the batch as it is. Then the clients
-  check it with Anthropic's own checker, on their own computer.
+  sampled. That is our estimate. For Anthropic's toy, one A40 took 7 minutes. A provider can skip this step and seal the batch as it is.
+  Then the clients check it with Anthropic's own checker, on their own computer.
 
 ## What is private
 
@@ -327,8 +327,8 @@ it finds changed, dropped or reordered messages. A mirror node could still inven
 - The contracts have no owner, and nobody can change their code. If one has a flaw, nobody can repair it or stop it.
 - Every check rests on a checking program. Nobody has tried for the project to make one of them accept a false proof. If somebody finds a
   way, every check with that program accepts it.
-- The checking program for FlashProve 0.16 does not do every check of Anthropic's own verifier. Nobody has made a real proof with the one
-  for FlashProve 2 so far. It was tried with Anthropic's toy example, because no real batch is public.
+- The checking program for FlashProve 0.16 does not do every check of Anthropic's own verifier. The one for FlashProve 2 has made one
+  proof so far. It is about Anthropic's toy example, because no real batch is public.
 - Anthropic released both versions of FlashProve as research, and does not maintain them.
 - Hedera plans a rent for contracts, and later for logs. After that, one that nobody pays for can disappear.${c.untried ? `
 - Nobody has tried this so far: ${c.untried[0].toLowerCase()}${c.untried.slice(1)}.` : ""}
@@ -356,6 +356,8 @@ ${NOT_ANT}
 - Mining costs $${commission} for each proof, in HBAR, for the project. Opening and claiming cost no commission. Hedera's fees come on top.
 - A new checking program needs a vote. The project proposes it. Holders vote with their $ANTS, yes for 12 days and no for 14, and get
   them back afterwards. The project alone can drop a broken program, but never the last one that counts.
+- ${c.url}/miners shows the mine live: today's pot and proofs, the halving schedule, and the votes. Holders can vote there with
+  HashPack. In a terminal, \`npx hashprove mine status\` shows the same.
 - Nobody can change the maximum, the pots, the commission or the account that gets it. Nobody can stop the mine.
 - Mining is public. Private seals and sealed texts earn nothing.
 - The mine cannot tell a useful reply from a useless one, or how much work a proof was.

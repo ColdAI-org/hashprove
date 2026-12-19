@@ -3,6 +3,7 @@ import "./example.js";
 import "./own.js";
 import "./fund.js";
 import "./seal.js";
+import "./miners.js";
 
 const said = document.body.appendChild(el("p", { className: "hide", role: "status" }));
 for (const button of document.querySelectorAll("[data-copy]")) {

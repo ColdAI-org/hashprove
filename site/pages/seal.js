@@ -1,5 +1,5 @@
 import { html } from "../html.js";
-import { halves, layout, soon, verdict } from "./parts.js";
+import { doing, halves, layout, soon, verdict } from "./parts.js";
 
 /** The official places to get HashPack, as https://www.hashpack.app/download has them. Read on 2026-12-19. */
 const STORES = {
@@ -40,25 +40,11 @@ const form = (c) => html`<section class="bench" id="sealing" aria-labelledby="se
         <p class="small">HashPack is a free wallet app. No HashPack yet? <a href="#hashpack">Get it in a few minutes</a>.</p>
         <noscript><p class="error">Sealing needs JavaScript. The guide below works without it.</p></noscript>
       </form>
-      <div class="doing" hidden>
-        <ol>
-          <li data-step="connect"><b>Connect HashPack</b> <span></span></li>
-          <li data-step="log"><b>Make your own log on Hedera</b> <span>About 2 cents, and only the first time.</span></li>
-          <li data-step="seal"><b>Seal the text</b> <span>Less than a tenth of a cent.</span></li>
-        </ol>
-        <p id="ask-say" role="status"></p>
-        <div id="ask-code" hidden><svg viewBox="0 0 1 1" role="img" aria-label="A code for HashPack on your phone"><path/></svg></div>
-        <code id="ask-pairing" hidden></code>
-        <p class="row">
-          <a class="button go" id="ask-app" target="_blank" rel="noopener noreferrer" hidden>Open HashPack</a>
-          <a class="button go" id="ask-fund" target="_blank" hidden>Pay HBAR in</a>
-          <button type="button" id="ask-window" hidden>Show the window again</button>
-          <button type="button" id="ask-phone" hidden>Use my phone instead</button>
-          <span id="ask-copy" hidden><button type="button" data-copy="ask-pairing" hidden>Copy the code</button></span>
-          <button type="button" id="ask-leave">Use another account</button>
-          <button type="button" id="ask-stop">Cancel</button>
-        </p>
-      </div>
+      ${doing([
+        ["connect", "Connect HashPack", ""],
+        ["log", "Make your own log on Hedera", "About 2 cents, and only the first time."],
+        ["seal", "Seal the text", "Less than a tenth of a cent."],
+      ])}
     </div>
     <div class="strip">
       ${verdict("Not sealed yet", "Every letter changes the fingerprint.")}
