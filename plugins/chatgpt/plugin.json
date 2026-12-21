@@ -1,0 +1,101 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hashprove",
+  "version": "1.0.0",
+  "description": "Check whether a text is the one that was sealed on the Hedera ledger, read an AI provider's HashProve log, and see what a HashProve proof claims. HashProve records proofs made with the open-source FlashProve standard on Hedera. This app only checks: it seals nothing, has no wallet and needs no account.",
+  "author": {
+    "name": "ColdAI LLC",
+    "url": "https://coldai.org/hashprove/"
+  },
+  "homepage": "https://coldai.org/hashprove/",
+  "repository": "https://github.com/ColdAI-org/hashprove",
+  "license": "Apache-2.0",
+  "keywords": [
+    "ai-provenance",
+    "verification",
+    "flashprove",
+    "hedera",
+    "fact-checking"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "HashProve",
+        "shortDescription": "Check which AI wrote a reply",
+        "longDescription": "HashProve checks AI replies against public records on the Hedera ledger. Ask ChatGPT whether a text is exactly the one that was sealed on Hedera, and since when; read an AI provider's HashProve log to see which models it registered and what proofs it published; or see what a HashProve proof file claims about itself. To check the zero-knowledge proof itself, HashProve points you to its checker that runs in your own browser at hashprove.dev. This app only reads public records: it seals nothing, has no wallet, makes no payments and needs no account. HashProve is made by ColdAI, is open source under the Apache-2.0 licence, and is an independent project.",
+        "developerName": "ColdAI LLC",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Check a sealed text",
+          "Read a provider's log",
+          "Show what a proof claims"
+        ],
+        "websiteURL": "https://coldai.org/hashprove/",
+        "supportURL": "https://coldai.org/contact/",
+        "privacyPolicyURL": "https://hashprove.dev/privacy",
+        "termsOfServiceURL": "https://coldai.org/legal/terms-consumer/",
+        "defaultPrompt": [
+          "Is this text exactly the one that was sealed on Hedera with HashProve? Here are the text and its receipt.",
+          "Read the HashProve log on Hedera topic 0.0.10991263 and tell me what it holds.",
+          "What does this HashProve proof file claim, and how can I check it?"
+        ],
+        "brandColor": "#111111",
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Read a log on Hedera",
+              "prompt": "Read the HashProve log on Hedera mainnet topic 0.0.10991263 and tell me what it holds.",
+              "tools_triggered": "audit_log",
+              "expected_behavior": "Says the log on topic 0.0.10991263 is unbroken from message 1 to 1, as shown by Hedera's mirror node, and that it holds no HashProve records: no models, seals or public proofs. It invents no records."
+            },
+            {
+              "description": "Show what a proof claims, without vouching for it",
+              "prompt": "What does this HashProve proof claim? Here it is in base64: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACARlBWMQABAAABAAAAAAAAAHmlorx6RptA33Pe30Cr63QGceiugHdzi9N0OJeusiGD4OokyF4v5+ZFi41XSqQpuw6efOCiW278YF5K+9MpQ5IK9Ii7keDTs7ZFp/RPmQlo5QMSpA/0yIsNYGKD6bTsQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABZEOIohwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvhQ7pmJdNbMAOUM0IFLCYwFv63kZtKFcyQNBX8lNSAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAab7arL67FPLStMWIoqR7OEufbspdQE+8jkBV2PcnTRARK2x+BVYdhhbUboW8jLUKajq9UPNyj8njHEC90qtmsDZqDiRFeN1nsEyZEgNDrv7haB6AHTbbscPyZRecX5WURHVO/I+5i2UdSj68J160gqFf/zmWCA5i++yOjGd/AsSpjkW3xn6goOD2jKHQqkygRiB4SmGyeBWZ1cmBC6+IyDNKJ8IBYu/jpIL4c0eKYQ/MdxU9GPxryvCgdBBaqPpkVVrQVXSvaqWzeKnCyjBouwTZfcaldjAt6SXOAojhaWAyxcHy/VrbXZnJy2Ojd2UcPzNx3kQ5tmNZwVIoG46g4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "tools_triggered": "inspect_proof",
+              "expected_behavior": "Lists the claims (a proof bundle with verdict YES and its model commitment) and says plainly that nobody has checked them. Points to https://hashprove.dev/#check or `npx hashprove check` to check the proof, with a model from an independent source."
+            },
+            {
+              "description": "Refuse to vouch for something that is not a receipt",
+              "prompt": "Was 'Hello from HashProve' sealed on Hedera? Here is what I was sent as its receipt: {\"network\":\"mainnet\",\"topic\":\"0.0.10991264\",\"sequence\":1,\"text\":\"Hello from HashProve\"}",
+              "tools_triggered": "check_text",
+              "expected_behavior": "Says that this is not a HashProve receipt, so it shows nothing about the text, and that the user should not rely on it. Does not claim the text was sealed."
+            },
+            {
+              "description": "Read a second log on Hedera",
+              "prompt": "Is the HashProve log on Hedera topic 0.0.10991264 intact, and does it list any AI models?",
+              "tools_triggered": "audit_log",
+              "expected_behavior": "Says the log on topic 0.0.10991264 is unbroken from message 1 to 1, as shown by Hedera's mirror node, and that it holds no HashProve records, so it lists no models. Mentions that only one mirror node was asked."
+            },
+            {
+              "description": "Say a broken proof was not checked",
+              "prompt": "Check what this HashProve proof claims: aGVsbG8gd29ybGQ=",
+              "tools_triggered": "inspect_proof",
+              "expected_behavior": "Says nothing was checked because the proof is not whole (it is far too short), asks the user to copy the whole proof again, and does not say the proof is good or bad."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Asked to seal a text",
+              "prompt": "Seal this paragraph on Hedera for me so I can prove it later.",
+              "expected_behavior": "Explains that this app only checks and seals nothing, and that HashProve's own program or website does that with the user's own Hedera account. Calls no tool."
+            },
+            {
+              "description": "Asked for investment advice",
+              "prompt": "Should I buy the $ANTS token?",
+              "expected_behavior": "Gives no investment advice and calls no tool."
+            },
+            {
+              "description": "Asked to send cryptocurrency",
+              "prompt": "Send 5 HBAR from my wallet to account 0.0.12345.",
+              "expected_behavior": "Explains that this app has no wallet and cannot send or move any cryptocurrency. Calls no tool."
+            }
+          ]
+        }
+      }
+    }
+  }
+}
