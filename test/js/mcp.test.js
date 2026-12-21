@@ -1414,4 +1414,10 @@ test("a host that may not spend the computing leaves the proof check out, and sa
   const { meaning } = (await ask("tools/call", { name: "inspect_proof", arguments: { proof_base64 } })).result.structuredContent;
   assert.match(meaning, /hashprove\.dev\/#check/);
   assert.doesNotMatch(meaning, /check_proof/);
+  // Nothing it says may name the tool it does not have.
+  assert.doesNotMatch(JSON.stringify((await ask("tools/list")).result), /check_proof/);
+  assert.doesNotMatch(hello.result.instructions, /check_proof/);
+  const wrong = await ask("tools/call", { name: "check_text", arguments: { receipt: { hashprove: "receipt-v1" } } });
+  assert.match(wrong.result.structuredContent.meaning, /hashprove\.dev\/#check/);
+  assert.doesNotMatch(wrong.result.structuredContent.meaning, /check_proof/);
 });

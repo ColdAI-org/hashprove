@@ -274,7 +274,10 @@ function toolsFor(door) {
         "`result` is one of:",
         "- passed: the log is unbroken from its first message to the last one that the mirror nodes showed. Report all of " +
           "`left_out` with it: there may be newer messages, and the records are only what their writer says. Use one as " +
-          "`model` in check_proof only if you know this topic from a source that is independent of whoever sent the proof.",
+          (door.proofs !== false
+            ? "`model` in check_proof only if you know this topic from a source that is independent of whoever sent the proof."
+            : "the model for checking a proof only if you know this topic from a source that is independent of whoever " +
+              "sent the proof."),
         "- failed: the messages do not match the log's running hash. Do not rely on this copy of the log.",
         "- nothing_decided: no answer, for example because a mirror node is down.",
         STRANGERS,
@@ -287,7 +290,9 @@ function toolsFor(door) {
         log: object("The topic, its length, and who can change it."),
         counts: object("How many records of each kind the log holds."),
         models: list({ type: "object" }, "The newest model records, as their writer put them."),
-        public_proofs: list({ type: "string" }, "The newest public proofs, as references for check_proof."),
+        public_proofs: list({ type: "string" }, door.proofs !== false
+            ? "The newest public proofs, as references for check_proof."
+            : "The newest public proofs, as references on the ledger."),
       },
     }),
     tool({
@@ -296,7 +301,7 @@ function toolsFor(door) {
       description: [
         "Shows what a HashProve proof or receipt says about itself, WITHOUT checking it. Anybody can write these values into " +
           "a file. Use it to see what a file is meant to be, for example which network a receipt names. Never report the " +
-          "values as facts, and never use them as the model in check_proof: the sender would be vouching for themselves.",
+          "values as facts, and never use them as the model for checking the proof: the sender would be vouching for themselves.",
         "`result` is always not_checked.",
       ],
       online: false,
@@ -567,14 +572,20 @@ const ELSEWHERE = {
   "text-receipt-v1": "This is a receipt for a text, and not for a proof. The tool for it is check_text.",
   "batch-receipt-v1": ONLY_THE_COMMAND,
 };
-function expect(mine, bytes) {
+function expect(mine, bytes, door) {
   let kind;
   try {
     kind = bytes[0] === 0x7b && JSON.parse(bytes).hashprove;
   } catch {
     return bytes; // whoever reads it next says what is wrong with it
   }
-  if (kind !== mine && typeof kind === "string" && Object.hasOwn(ELSEWHERE, kind)) halt("other_kind", ELSEWHERE[kind]);
+  if (kind !== mine && typeof kind === "string" && Object.hasOwn(ELSEWHERE, kind))
+    halt(
+      "other_kind",
+      kind === "receipt-v1" && door?.proofs === false
+        ? `This is a receipt for a proof. This server does not check proofs. ${PROOFS_ELSEWHERE}`
+        : ELSEWHERE[kind],
+    );
   return bytes;
 }
 
@@ -955,7 +966,7 @@ function firstDifference(a, b) {
 async function checkReceipt(args, { door, limited, inputSchema }) {
   const source = oneOf(args, inputSchema, ["receipt", "receipt_file"]);
   const given = source === "receipt" ? receiptBytes(args.receipt) : contentsOf(args, source, MAX_LINE);
-  const bytes = expect("text-receipt-v1", given);
+  const bytes = expect("text-receipt-v1", given, door);
   const { network } = parseTextReceipt(bytes);
   if (!door.networks.includes(network)) halt("other_network", "The receipt names a network that this server does not read.");
   // A seal on a network for tries shows little, so it only counts for somebody who asked for that network.
