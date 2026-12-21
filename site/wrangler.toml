@@ -1,0 +1,5 @@
+# hashprove.dev on Cloudflare Pages. functions/mcp.js runs HashProve's own code, which needs Node's built-in modules.
+name = "hashprove"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]

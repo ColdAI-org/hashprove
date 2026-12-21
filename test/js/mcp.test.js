@@ -1400,3 +1400,18 @@ test("stdio: a cancelled call gets no answer, and the others do", async () => {
   silent.close();
   assert.deepEqual([answers.length, answers.some((a) => a.id === "slow"), code], [2, false, 0]);
 });
+
+test("a host that may not spend the computing leaves the proof check out, and says where to check a proof", async () => {
+  const light = createHandler({ proofs: false });
+  const ask = async (method, params) => (await post(light, { jsonrpc: "2.0", id: 1, method, params })).body;
+  const names = (await ask("tools/list")).result.tools.map((t) => t.name);
+  assert.deepEqual(names, ["check_text", "audit_log", "inspect_proof"]);
+  const hello = await ask("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } });
+  assert.match(hello.result.instructions, /hashprove\.dev\/#check/);
+  assert.doesNotMatch(hello.result.instructions, /such a seal/);
+  assert.match((await ask("tools/call", { name: "check_proof", arguments: {} })).error.message, /Unknown tool/);
+  const proof_base64 = readFileSync(new URL("../../fixtures/small/bundle.bin", import.meta.url)).toString("base64");
+  const { meaning } = (await ask("tools/call", { name: "inspect_proof", arguments: { proof_base64 } })).result.structuredContent;
+  assert.match(meaning, /hashprove\.dev\/#check/);
+  assert.doesNotMatch(meaning, /check_proof/);
+});

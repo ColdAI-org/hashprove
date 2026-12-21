@@ -1,16 +1,17 @@
 // FlashProve 2: one proof for a whole batch of replies. Anthropic's own verifier checks it on this computer.
 // docs/FLASHPROVE2.md fixes every byte that is hashed here.
 import { createHash, randomBytes } from "node:crypto";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { isNetwork } from "./hedera.js";
 import { climb, grow, parsePlace } from "./tree.js";
 import { hash32, isEntityId, readFile, reject, sha256, stop } from "./util.js";
+// A static import, so that the hosted server, which has no files to read, has the plans too.
+import PLANS from "../vendor/flashprove2/plans.json" with { type: "json" };
 
 const VENDOR = new URL("../vendor/flashprove2/", import.meta.url);
 /** Of Anthropic's verifier in FlashProve 0.20.0. Their file SUMS has it too. */
 const VERIFIER_SHA256 = "ec76ef484c4de279191b31f49f9678c2a7a3ee68b5b1dda98920ef81ef9b01fb";
-const PLANS = JSON.parse(readFileSync(new URL("plans.json", VENDOR), "utf8"));
 
 const raw = (digest, what) => Buffer.from(hash32(digest, what), "hex");
 const isZero = (bytes) => bytes.every((x) => x === 0);
