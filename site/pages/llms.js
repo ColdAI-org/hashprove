@@ -369,7 +369,7 @@ ${NOT_ANT}
 
 ## About
 
-HashProve is an independent project. It is not affiliated with Anthropic, Hedera, Succinct or trustless-ai.
+HashProve is made by ColdAI (https://coldai.org/hashprove/). It is an independent project, not affiliated with Anthropic, Hedera, Succinct or trustless-ai.
 It is built on FlashProve (https://github.com/anthropics/FlashProve), trustless-ai's verifier for version 0.16
 (https://github.com/trustless-ai/flashprove-onchain-verifier) and Succinct's SP1 (https://github.com/succinctlabs/sp1-contracts).
 The contract follows ERC-8274 (https://eips.ethereum.org/EIPS/eip-8274).

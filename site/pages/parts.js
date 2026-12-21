@@ -103,8 +103,8 @@ ${body}
       <a href="/privacy">Privacy</a>
       <a href="/licences.txt">Open-source licences</a>
     </nav>
-    <p class="small">HashProve is an independent project. It is not affiliated with Anthropic, Hedera, Succinct or
-      trustless-ai. ${NOT_ANT}</p>
+    <p class="small">HashProve is made by <a href="https://coldai.org/hashprove/">ColdAI</a>. It is an independent project, not affiliated with
+      Anthropic, Hedera, Succinct or trustless-ai. ${NOT_ANT}</p>
     <p class="small">This site sets no cookies and has no analytics.</p>
   </div>
 </footer>
