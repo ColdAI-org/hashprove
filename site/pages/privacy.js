@@ -68,11 +68,11 @@ export const privacy = (c, { assets }) =>
     </section>
     <section aria-labelledby="chats">
       <h2 id="chats">When you check in ChatGPT or Claude on the web</h2>
-      <p>The HashProve app for ChatGPT, and Claude connected to hashprove.dev/mcp, send our small program at Cloudflare what you ask
+      <p>The HashProve app for ChatGPT and the HashProve plugin for Claude send our small program at Cloudflare, hashprove.dev/mcp, what you ask
         them to check: a text with its receipt, a reference to the ledger, or a proof file. It gets your IP address too, and from ChatGPT
         an anonymous number for each user. It reads the records from a mirror node, answers, and keeps nothing. Only for one minute it
-        counts the requests from each address and number, so that nobody can use up the share of all. It seals nothing. The HashProve
-        plugin for Claude Code and Claude’s desktop app runs on your own computer, and sends us nothing.</p>
+        counts the requests from each address and number, so that nobody can use up the share of all. It seals nothing. If you run
+        <code>hashprove mcp</code> on your own computer instead, it sends us nothing.</p>
     </section>
     <section aria-labelledby="ledger">
       <h2 id="ledger">The Hedera network</h2>
